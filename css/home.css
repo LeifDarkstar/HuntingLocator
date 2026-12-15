@@ -165,89 +165,111 @@
 .home-entry { pointer-events: none; }
 .home-entry > * { pointer-events: auto; }
 
-/* ── Ziel-Liste (zentrales Zielsuchmenü) ── */
+/* ══════════════════════════════════════════
+   ZIEL-LISTE — neuer Look
+   Gleiche Geometrie wie der home-Screen: grosses Oliv-Panel,
+   darin dunkle Zeilen (Pin / Name / Live-Distanz / Loeschen).
+   ══════════════════════════════════════════ */
 #s-target-list {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: linear-gradient(160deg, #0f1305, #111408 60%, #0d1103);
-  flex-direction: column;
+  overflow: hidden;
+  background: #0f1305;
 }
-#s-target-list.on { display: flex; }
-.saved-go {
-  background: var(--olive);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
+#s-target-list.on { display: block; }
+
+/* grosses oliv-transparentes Panel (wie .home-panel) */
+.tl-panel {
+  position: absolute;
+  left: 3.59%;
+  top: 15.05%;
+  width: 92.56%;
+  height: 65.05%;
+  z-index: 1;
+  background: rgba(117, 154, 28, 0.31);
+}
+
+/* Zeilen-Stapel */
+.tl-body {
+  position: absolute;
+  left: 6.15%;
+  top: 25.95%;
+  width: 87.69%;
+  z-index: 3;
+}
+.tl-row {
+  position: relative;
+  height: 47px;
+  margin-bottom: 4px;
+  border-radius: 5.262px;
+  background: rgba(25, 36, 7, 0.63);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tl-row:active { filter: brightness(0.85); }
+.tl-pin {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 34px;
+  width: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
+}
+.tl-name {
+  position: absolute;
+  left: 50px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 18.316px;
   color: #fff;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 10px 16px;
-  cursor: pointer;
 }
-.saved-go:active { transform: scale(0.97); }
-
-/* ── Saved Locations Liste ─────────────── */
-.saved-locations {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 4px 0;
+.tl-dist {
+  position: absolute;
+  right: 42px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 12px;
+  color: #F4C247;
 }
-.saved-item {
+/* Loeschen — dunkles X wie im home-Screen */
+.tl-x {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 14px;
-}
-.saved-info { flex: 1; }
-.saved-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--bright);
-  letter-spacing: 1px;
-}
-.saved-dist {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--accent);
-  margin-top: 2px;
-}
-.saved-del {
+  justify-content: center;
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--dim);
-  font-size: 14px;
-  padding: 4px 8px;
+  border: none;
   cursor: pointer;
 }
-
-/* ── Type Picker Modal ─────────────────── */
-.type-pick-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 40px;
-  cursor: pointer;
-  color: var(--bright);
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  width: 200px;
-  transition: border-color 0.2s;
+.tl-empty {
+  position: absolute;
+  left: 7.95%;
+  top: 27%;
+  width: 84%;
+  z-index: 3;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.75);
 }
-.type-pick-btn:active { border-color: var(--accent); }
 
 /* ── AR home labels (beim Home-Nav) ────── */
 /* Suchradius-Kreis um einen AR-Pin */
@@ -256,18 +278,18 @@
   z-index: 14;              /* unter dem Pin (15) */
   transform: translate(-50%, -50%);
   pointer-events: none;
-  border: 2px solid rgba(74, 144, 217, 0.7);
-  background: rgba(74, 144, 217, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  background: rgba(25, 36, 7, 0.28);
   border-radius: 50%;
-  box-shadow: 0 0 14px rgba(74, 144, 217, 0.35);
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.35);
   transition: width 0.18s ease, height 0.18s ease;
 }
 
-/* Im Zielbereich (du bist im Suchradius) → grün statt blau: "jetzt suchen" */
+/* Im Zielbereich (du bist im Suchradius) → gold: "jetzt suchen" */
 .ar-circle.in-zone {
-  border-color: rgba(143, 174, 27, 0.85);
-  background: rgba(143, 174, 27, 0.18);
-  box-shadow: 0 0 16px rgba(143, 174, 27, 0.45);
+  border-color: #F4C247;
+  background: rgba(244, 194, 71, 0.18);
+  box-shadow: 0 0 18px rgba(244, 194, 71, 0.45);
 }
 
 .ar-home-label {
@@ -282,23 +304,20 @@
   left: 50%;
   transform: translateX(-50%);
   margin-top: 8px;
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--bright);
-  letter-spacing: 1.5px;
-  background: rgba(0, 0, 0, 0.75);
-  border-radius: 5px;
-  padding: 3px 8px;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 15px;
+  color: #fff;
+  background: rgba(25, 36, 7, 0.78);
+  border-radius: 5.262px;
+  padding: 4px 10px;
   white-space: nowrap;
 }
 
-/* Zielbereich erreicht → Label grün umrandet, Signal "hier visuell suchen" */
+/* Zielbereich erreicht → Label gold, Signal "hier visuell suchen" */
 .ar-home-label.in-zone {
-  color: #eaf3c8;
-  background: rgba(58, 74, 20, 0.9);
-  border: 1px solid rgba(143, 174, 27, 0.9);
-  letter-spacing: 0.5px;
+  background: #F4C247;
+  color: #192407;
 }
 
 /* ── Mark-Submenu (eigene ID, gleiches Look&Feel) ── */
@@ -343,6 +362,75 @@
 }
 /* Kopfzeile nur oben abrunden, wenn der Versatz darunter andockt */
 .home-btn.has-body { border-radius: 5.262px 5.262px 0 0; }
+
+/* ══════════════════════════════════════════
+   GEMEINSAMES SCREEN-CHROME (neuer Look)
+   Titel, Back, Debug und GPS sitzen auf JEDEM Screen an derselben
+   Stelle. Geometrie aus den Figma-Screens (Rahmen 390x844).
+   ══════════════════════════════════════════ */
+.scr-title {
+  position: absolute;
+  left: 7.95%;
+  top: 16.23%;
+  z-index: 6;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 32.878px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Kleiner dunkler Chrome-Knopf, gleiche Groesse wie Back/Debug.
+   Dritter Platz in der Kopfreihe (left 94px). .active = gold. */
+.scr-chip {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 94px;
+  z-index: 6;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: rgba(25, 36, 7, 0.78);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scr-chip:active { filter: brightness(0.85); }
+.scr-chip.active { background: #F4C247; color: #192407; }
+.scr-chip svg    { display: block; }
+
+/* Goldener Aktions-Knopf, unten angedockt (wie .cal-cta, aber rundum
+   abgerundet — auf diesen Screens sitzt kein Panel darueber). */
+.scr-cta {
+  position: absolute;
+  left: 6.15%;
+  top: 87.56%;
+  width: 87.69%;
+  height: 47px;
+  z-index: 6;
+  border: none;
+  border-radius: 5.262px;
+  background: #F4C247;
+  color: #fff;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 22px;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scr-cta:active { filter: brightness(0.92); }
+.scr-cta.dark   { background: rgba(25, 36, 7, 0.78); color: #fff; }
 
 /* ── Debug-Knopf (rot, Figma 40:114) ──
    Schaltet das Debug-Fenster ein/aus. Sitzt direkt rechts neben dem

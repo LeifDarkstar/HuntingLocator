@@ -25,10 +25,12 @@ async function goMark() {
   document.getElementById('s-mark-menu').classList.remove('on');
   document.getElementById('s-nav').classList.remove('on');
   detachCam('vid-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
   S.pinchZoom = 1;
   showMarkStep(1);
   document.getElementById('s-mark').classList.add('on');
   await attachCam('vid-mark');
+  if (typeof startAutoContrast === 'function') startAutoContrast('vid-mark', '#s-mark .hm-gps');
   initPinch('vid-mark');
 }
 
@@ -50,6 +52,7 @@ async function goNav() {
 
   document.getElementById('s-nav').classList.add('on');
   await attachCam('vid-nav');
+  if (typeof startAutoContrast === 'function') startAutoContrast('vid-nav', '#s-nav .hm-gps');
   renderAR();
   startARLoop();
 }
@@ -61,6 +64,7 @@ function goHome() {
   document.getElementById('s-mark-menu').classList.remove('on');
   detachCam('vid-mark');
   detachCam('vid-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
 
   const vm = document.getElementById('vid-mark');
   if (vm) vm.style.transform = 'scale(1)';
@@ -87,7 +91,9 @@ function goMainMenu() {
   // Kamera-Streams stoppen
   detachCam('vid-mark');
   detachCam('vid-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
   detachCam('vid-home-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
 
   // Alarme + Loops stoppen
   stopAlarm();
@@ -102,7 +108,7 @@ function goMainMenu() {
   const vid = document.getElementById('vid-home-nav');
   if (vid) vid.style.opacity = '1';
   const btn = document.getElementById('btnToggleMap');
-  if (btn) { btn.textContent = '🗺 Karte'; btn.style.borderColor = 'rgba(255,255,255,0.2)'; }
+  if (btn) btn.classList.remove('active');
 
   document.getElementById('s-main').classList.add('on');
   updateNavButton();
@@ -173,12 +179,14 @@ async function navToTarget(type) {
   });
   detachCam('vid-mark');
   detachCam('vid-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
   stopAlarm();
   stopARLoop();
 
   const nav = document.getElementById('s-home-nav');
   nav.classList.add('on');
   await attachCam('vid-home-nav');
+  if (typeof startAutoContrast === 'function') startAutoContrast('vid-home-nav', '#s-home-nav .hm-gps');
 
   // Gewähltes Ziel setzen + frischer Alarm-Zustand
   _homeTarget = type;
@@ -193,7 +201,7 @@ async function navToTarget(type) {
   const vid2 = document.getElementById('vid-home-nav');
   if (vid2) vid2.style.opacity = '1';
   const btnMap = document.getElementById('btnToggleMap');
-  if (btnMap) { btnMap.textContent = '🗺 Karte'; btnMap.style.borderColor = 'rgba(255,255,255,0.2)'; }
+  if (btnMap) btnMap.classList.remove('active');
 
   // Alle AR-Pins sauber zurücksetzen
   ['ar-hochsitz', 'ar-auto', 'ar-anschuss',

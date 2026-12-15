@@ -242,7 +242,7 @@ function initTrackMap() {
   if (!_trackMap) {
     const hasGps = S.lat != null;
     _trackMap = L.map('track-map', {
-      zoomControl:        true,
+      zoomControl:        false,   // +/- laegen sonst ueber dem Back-Button
       attributionControl: false,
     }).setView(hasGps ? [S.lat, S.lon] : [51, 10], hasGps ? 17 : 6);
 
@@ -385,7 +385,7 @@ function trackPredict() {
 }
 
 function _compass8(deg) {
-  const names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+  const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   return names[Math.round(((deg % 360) / 45)) % 8];
 }
 
@@ -402,9 +402,10 @@ function renderTrackPrediction() {
 
   if (!pred) {
     if (readout) {
+      // Schmale Spalte im neuen Layout -> kurzer Text statt ganzem Satz.
       readout.textContent = _trackPoints.length > 0
-        ? 'Vorhersage ab 3 Punkten'
-        : '';
+        ? 'from 3 pts'
+        : '—';
     }
     updateTrackHeading();   // Lauf-Hinweis ausblenden
     return;
@@ -456,8 +457,11 @@ function renderTrackPrediction() {
   }).addTo(_trackMap);
 
   if (readout) {
-    readout.textContent = 'Richtung ' + _compass8(pred.bearing) +
-      ' (' + Math.round(pred.bearing) + '°) · ' + pred.conf;
+    // Vertrauen steckt in der Farbe (der Kegel auf der Karte zeigt es als Breite):
+    // gold = sicher, weiss = eher sicher, gedaempft = unsicher.
+    readout.textContent = _compass8(pred.bearing) + ' ' + Math.round(pred.bearing) + '°';
+    readout.classList.toggle('conf-high', pred.conf === 'sicher');
+    readout.classList.toggle('conf-low',  pred.conf === 'unsicher');
   }
 
   updateTrackHeading();   // Lauf-Hinweis sofort aktualisieren
@@ -498,8 +502,8 @@ function updateTrackHeading() {
     if (arrow) arrow.style.transform = 'rotate(' + rel + 'deg)';
     if (txt) {
       const a = Math.round(Math.abs(rel));
-      txt.textContent = (a <= 20) ? 'geradeaus'
-                                  : a + '° ' + (rel > 0 ? 'rechts' : 'links');
+      txt.textContent = (a <= 20) ? 'straight ahead'
+                                  : a + '° ' + (rel > 0 ? 'right' : 'left');
     }
     guide.classList.add('on');
   } else {
@@ -624,5 +628,5 @@ async function refreshTrackArchiveCount() {
   const el = document.getElementById('trackArchive');
   if (!el) return;
   const n = await trackCountArchive();
-  el.textContent = n + (n === 1 ? ' Suche gespeichert' : ' Suchen gespeichert');
+  el.textContent = n;   // Spalte "Saved" zeigt nur die Zahl
 }

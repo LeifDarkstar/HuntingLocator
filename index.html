@@ -50,7 +50,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-46</div>
+  <div class="splash-version" id="splashVersion">v23-47</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -103,57 +103,91 @@
 
 <!-- ══ ZIEL-LISTE (zentrales Zielsuchmenü) ══ -->
 <div id="s-target-list">
-  <div class="sub-header">
-    <button class="btn-sub-back" onclick="goMainMenu()">← h.o.u.n.d.</button>
-    <div class="sub-title">ziele</div>
-    <div class="gps-pill">
-      <div class="gps-dot" id="gpsDList"></div>
-      <span id="gpsTList" style="font-family:var(--mono)">GPS…</span>
-    </div>
+  <img class="hm-bg" src="assets/menu-bg.jpg" alt="">
+
+  <button class="home-back" onclick="goMainMenu()" aria-label="Zurueck">
+    <svg viewBox="0 0 21 17" width="18" height="15" fill="none">
+      <line x1="1.2" y1="8.4" x2="19.9" y2="8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="1"  stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="15.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="dbg-btn" onclick="toggleDebugHud()" aria-label="Debug">
+    <svg viewBox="0 0 26 26" width="26" height="26" fill="none">
+      <path d="M13 5L21.66 19.25H4.34L13 5Z" fill="white"/>
+    </svg>
+  </button>
+  <div class="hm-gps">
+    <span class="gps-dot" id="gpsDList"></span>
+    <span id="gpsTList">GPS…</span>
   </div>
-  <div class="sub-body">
-    <div class="saved-locations" id="targetListBody">
-      <!-- dynamisch befüllt von renderTargetList() -->
-    </div>
-    <div class="perm-note" id="targetListEmpty" style="display:none;">Noch keine Ziele markiert.</div>
+
+  <div class="scr-title">targets</div>
+  <div class="tl-panel"></div>
+  <div class="tl-body" id="targetListBody">
+    <!-- dynamisch befüllt von renderTargetList() -->
   </div>
+  <div class="tl-empty" id="targetListEmpty" style="display:none;">No targets saved yet.</div>
 </div>
 
 <!-- ══ TRACK (Blutspur sammeln) ═══════════ -->
 <div id="s-track">
-  <div class="sub-header">
-    <button class="btn-sub-back" onclick="goMainMenu()">← h.o.u.n.d.</button>
-    <div class="sub-title">track</div>
-    <div class="gps-pill">
-      <div class="gps-dot" id="gpsDTrack"></div>
-      <span id="gpsTTrack" style="font-family:var(--mono)">GPS…</span>
-    </div>
+  <!-- Karte fullscreen hinter allem -->
+  <div id="track-map"></div>
+
+  <button class="home-back" onclick="goMainMenu()" aria-label="Zurueck">
+    <svg viewBox="0 0 21 17" width="18" height="15" fill="none">
+      <line x1="1.2" y1="8.4" x2="19.9" y2="8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="1"  stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="15.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="dbg-btn" onclick="toggleDebugHud()" aria-label="Debug">
+    <svg viewBox="0 0 26 26" width="26" height="26" fill="none">
+      <path d="M13 5L21.66 19.25H4.34L13 5Z" fill="white"/>
+    </svg>
+  </button>
+  <div class="hm-gps">
+    <span class="gps-dot" id="gpsDTrack"></span>
+    <span id="gpsTTrack">GPS…</span>
   </div>
 
-  <div id="track-map"></div>
+  <div class="scr-title">track</div>
+
   <div class="track-guide" id="trackGuide">
     <span class="track-guide-arrow" id="trackGuideArrow">▲</span>
     <span id="trackGuideText"></span>
   </div>
 
-  <div class="track-controls">
-    <div class="track-stats-row">
-      <div class="track-stat"><span id="trackCount">0</span> Punkte</div>
-      <div class="track-archive" id="trackArchive">0 Suchen gespeichert</div>
+  <div class="tr-controls">
+    <div class="tr-stats">
+      <div class="tr-stat">
+        <div class="tr-l">Points</div>
+        <div class="tr-v" id="trackCount">0</div>
+      </div>
+      <div class="tr-stat">
+        <div class="tr-l">Direction</div>
+        <div class="tr-v tr-small" id="trackPredict">&mdash;</div>
+      </div>
+      <div class="tr-stat">
+        <div class="tr-l">Saved</div>
+        <div class="tr-v" id="trackArchive">0</div>
+      </div>
     </div>
-    <div class="track-predict" id="trackPredict"></div>
-    <button class="track-tap" id="btnTrackTap" onclick="addBloodPoint()">
-      <span class="track-tap-plus">＋</span>
-      <span class="track-tap-label">Blutpunkt setzen</span>
+
+    <button class="tr-tap" id="btnTrackTap" onclick="addBloodPoint()">
+      <span class="tr-tap-plus">+</span>
+      <span class="tr-tap-label">Mark blood</span>
     </button>
-    <div class="track-row">
-      <button class="track-mini disabled" id="btnTrackUndo"  onclick="undoBloodPoint()">↩ Undo</button>
-      <button class="track-mini"          id="btnTrackNew"   onclick="newTrack()">✚ Neue Suche</button>
-      <button class="track-mini found disabled" id="btnTrackFound" onclick="finishTrack()">✓ Tier gefunden</button>
+
+    <div class="tr-row">
+      <button class="tr-btn disabled" id="btnTrackUndo"  onclick="undoBloodPoint()">Undo</button>
+      <button class="tr-btn"          id="btnTrackNew"   onclick="newTrack()">New search</button>
+      <button class="tr-btn found disabled" id="btnTrackFound" onclick="finishTrack()">Found</button>
     </div>
-    <div class="track-row track-backup">
-      <button class="track-mini" id="btnTrackExport" onclick="trackExport()">⬇ Sicherung</button>
-      <button class="track-mini" id="btnTrackImport" onclick="trackImport()">⬆ Laden</button>
+    <div class="tr-row tr-backup">
+      <button class="tr-btn" id="btnTrackExport" onclick="trackExport()">Backup</button>
+      <button class="tr-btn" id="btnTrackImport" onclick="trackImport()">Restore</button>
     </div>
   </div>
 </div>
@@ -321,19 +355,19 @@
   <!-- Hochsitz AR pin -->
   <div id="ar-hochsitz" style="display:none;position:absolute;z-index:15;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;" onclick="selectHomeTarget('hochsitz')">
     <img src="assets/icons/hochsitz.png" style="width:70px;height:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));animation:pinFloat 2.8s ease-in-out infinite;">
-    <div class="ar-home-label" id="labelHochsitz">Hochsitz</div>
+    <div class="ar-home-label" id="labelHochsitz">High seat</div>
   </div>
 
   <!-- Auto AR pin -->
   <div id="ar-auto" style="display:none;position:absolute;z-index:15;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;" onclick="selectHomeTarget('auto')">
     <img src="assets/icons/auto.png" style="width:70px;height:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));animation:pinFloat 2.8s ease-in-out infinite;animation-delay:0.4s;">
-    <div class="ar-home-label" id="labelAuto">Auto</div>
+    <div class="ar-home-label" id="labelAuto">Car</div>
   </div>
 
   <!-- Anschuss AR pin (global nav) -->
   <div id="ar-anschuss" style="display:none;position:absolute;z-index:15;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;" onclick="selectHomeTarget('anschuss')">
     <img src="assets/icons/anschuss.png" style="width:70px;height:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));animation:pinFloat 2.8s ease-in-out infinite;animation-delay:0.8s;">
-    <div class="ar-home-label" id="labelAnschuss">Anschuss</div>
+    <div class="ar-home-label" id="labelAnschuss">Shot site</div>
   </div>
 
   <!-- Edge-Pfeile -->
@@ -350,37 +384,45 @@
   <!-- Map layer -->
   <div id="home-map" style="display:none;position:absolute;inset:0;z-index:12;"></div>
 
-  <div class="cam-topbar" style="z-index:20;">
-    <button class="btn-back" onclick="goHomeBack()">← home</button>
-    <span class="cam-title" id="homeNavTitle">Tippe ein Ziel an</span>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button id="btnToggleMap" onclick="toggleHomeMap()" style="
-        background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.2);
-        border-radius:6px;color:var(--bright);font-family:var(--mono);
-        font-size:11px;letter-spacing:1px;padding:7px 11px;cursor:pointer;">
-        🗺 Karte
-      </button>
-      <div class="cam-gps">
-        <div class="gps-dot" id="gpsD4"></div>
-        <span id="gpsT4">GPS…</span>
-      </div>
-    </div>
+  <button class="home-back" onclick="goHomeBack()" aria-label="Zurueck">
+    <svg viewBox="0 0 21 17" width="18" height="15" fill="none">
+      <line x1="1.2" y1="8.4" x2="19.9" y2="8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="1"  stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="15.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="dbg-btn" onclick="toggleDebugHud()" aria-label="Debug">
+    <svg viewBox="0 0 26 26" width="26" height="26" fill="none">
+      <path d="M13 5L21.66 19.25H4.34L13 5Z" fill="white"/>
+    </svg>
+  </button>
+  <!-- Umschalter AR <-> Karte -->
+  <button class="scr-chip" id="btnToggleMap" onclick="toggleHomeMap()" aria-label="Karte">
+    <svg viewBox="0 0 20 20" width="17" height="17" fill="none">
+      <path d="M1.5 4.5L7 2.5v13l-5.5 2v-13Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M7 2.5l6 2v13l-6-2v-13Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M13 4.5l5.5-2v13l-5.5 2v-13Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="hm-gps on-dark" style="z-index:20;">
+    <span class="gps-dot" id="gpsD4"></span>
+    <span id="gpsT4">GPS…</span>
   </div>
+
+  <div class="scr-title" id="homeNavTitle" style="z-index:20;">pick a target</div>
 
   <div class="nav-stats" id="homeNavStats" style="display:none;">
-    <div class="nstat"><div class="nl">Entfernung</div><div class="nv" id="hDist">—</div></div>
-    <div class="nstat"><div class="nl">Kurs</div><div class="nv" id="hBear">—°</div></div>
-    <div class="nstat"><div class="nl">Höhe ±</div><div class="nv" id="hAlt">—m</div></div>
+    <div class="nstat"><div class="nl">Distance</div><div class="nv" id="hDist">&mdash;</div></div>
+    <div class="nstat"><div class="nl">Bearing</div><div class="nv" id="hBear">&mdash;</div></div>
+    <div class="nstat"><div class="nl">Altitude</div><div class="nv" id="hAlt">&mdash;</div></div>
   </div>
 
-  <div class="cam-bottom">
-    <div class="arrived-msg" id="homeArrivedMsg">
-      <div class="arr-big">✓ ZIEL GEFUNDEN</div>
-      <div class="arr-sub">Standort in &lt; 8 Meter</div>
-    </div>
-    <button id="btn-ack-home" class="btn-ack" style="display:none;" onclick="acknowledgeHomeArrival()">OK – verstanden</button>
-    <button class="btn-back" style="width:100%;margin-top:10px;" onclick="goHomeBack()">← Zurück</button>
+  <div class="arrived-msg" id="homeArrivedMsg">
+    <div class="arr-big">target found</div>
+    <div class="arr-sub">within 8 metres</div>
   </div>
+  <button id="btn-ack-home" class="btn-ack" onclick="acknowledgeHomeArrival()">OK</button>
+  <button class="scr-cta dark" onclick="goHomeBack()">Back</button>
 </div>
 
 <!-- ══ KALIBRIERUNG: SNAP ═════════════════ -->
@@ -590,7 +632,7 @@
 
   <div id="ar-dot" style="display:none;position:absolute;z-index:15;transform:translate(-50%,-100%);pointer-events:none;transition:width 0.3s,height 0.3s;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.6));">
     <img src="assets/icons/anschuss.png" style="width:70px;height:auto;display:block;">
-    <div style="text-align:center;margin-top:2px;background:rgba(0,0,0,0.65);color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;font-family:monospace;letter-spacing:1px;" id="markDotLabel">Anschuss</div>
+    <div class="ar-home-label" style="position:static;transform:none;margin:4px auto 0;display:table;" id="markDotLabel">Shot site</div>
   </div>
 
   <div id="edge-arrow">
@@ -605,28 +647,37 @@
     </svg>
   </div>
 
-  <div class="cam-topbar" style="justify-content:center;">
-    <span class="cam-title">Navigation</span>
-    <div class="cam-gps">
-      <div class="gps-dot" id="gpsD2"></div>
-      <span id="gpsT2">GPS…</span>
-    </div>
+  <button class="home-back" onclick="goHome()" aria-label="Zurueck">
+    <svg viewBox="0 0 21 17" width="18" height="15" fill="none">
+      <line x1="1.2" y1="8.4" x2="19.9" y2="8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="1"  stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="15.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="dbg-btn" onclick="toggleDebugHud()" aria-label="Debug">
+    <svg viewBox="0 0 26 26" width="26" height="26" fill="none">
+      <path d="M13 5L21.66 19.25H4.34L13 5Z" fill="white"/>
+    </svg>
+  </button>
+  <div class="hm-gps on-dark" style="z-index:20;">
+    <span class="gps-dot" id="gpsD2"></span>
+    <span id="gpsT2">GPS…</span>
   </div>
+
+  <div class="scr-title" style="z-index:20;">navigate</div>
 
   <div class="nav-stats">
-    <div class="nstat"><div class="nl">Entfernung</div><div class="nv" id="nDist">—</div></div>
-    <div class="nstat"><div class="nl">Kurs</div><div class="nv" id="nBear">—°</div></div>
-    <div class="nstat"><div class="nl">Höhe ±</div><div class="nv" id="nAlt">—m</div></div>
+    <div class="nstat"><div class="nl">Distance</div><div class="nv" id="nDist">&mdash;</div></div>
+    <div class="nstat"><div class="nl">Bearing</div><div class="nv" id="nBear">&mdash;</div></div>
+    <div class="nstat"><div class="nl">Altitude</div><div class="nv" id="nAlt">&mdash;</div></div>
   </div>
 
-  <div class="cam-bottom">
-    <div class="arrived-msg" id="arrivedMsg">
-      <div class="arr-big">🎯 ZIEL GEFUNDEN</div>
-      <div class="arr-sub">Anschuss in &lt; 8 Meter</div>
-    </div>
-    <button id="btn-ack" class="btn-ack" style="display:none;" onclick="acknowledgeArrival()">OK – verstanden</button>
-    <button class="btn-back" style="width:100%;margin-top:10px;" onclick="goHome()">← Neuen Anschuss markieren</button>
+  <div class="arrived-msg" id="arrivedMsg">
+    <div class="arr-big">shot site found</div>
+    <div class="arr-sub">within 8 metres</div>
   </div>
+  <button id="btn-ack" class="btn-ack" onclick="acknowledgeArrival()">OK</button>
+  <button class="scr-cta dark" onclick="goHome()">Mark new shot</button>
 </div>
 
 <div id="toast"></div>

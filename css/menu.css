@@ -4,7 +4,7 @@
 
 /* ── MAIN MENU (neues Design Sept 2026 — Figma-Node 3:30) ──
    Vollbild-Foto + 2×2 Karten + GPS oben rechts + Zähler-Button.
-   Werte 1:1 aus Figma. Submenü-Styles (.menu-card etc.) bleiben unberührt. */
+   Werte 1:1 aus Figma. */
 #s-main {
   display: none;
   position: fixed;
@@ -121,133 +121,12 @@
 .hm-card:nth-child(4) .hm-pin { animation-delay: 1.05s; }
 .hm-soon .hm-pin { opacity: 0.40; }
 
-/* ── SUB HEADER (used by home & mark submenus) ── */
-.sub-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: max(env(safe-area-inset-top, 20px), 20px) 16px 14px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-  background: rgba(10, 14, 4, 0.8);
-}
-.btn-sub-back {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 13px;
-  letter-spacing: 1px;
-  padding: 8px 14px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.sub-title {
-  font-family: var(--serif);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--olive);
-  letter-spacing: 2px;
-  flex: 1;
-}
-.sub-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 24px 20px env(safe-area-inset-bottom, 24px);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 /* ── Shared menu card (auf home+mark Submenus) ── */
 .menu {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.menu-card {
-  width: 100%;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: pointer;
-  overflow: hidden;
-  display: flex;
-  align-items: stretch;
-  text-align: left;
-  transition: transform 0.15s;
-}
-.menu-card:active { transform: scale(0.98); }
-.menu-card.primary { border-color: var(--olive); }
-.menu-card.ready   { border-color: var(--accent); }
-.card-bar {
-  width: 5px;
-  flex-shrink: 0;
-  background: var(--border);
-}
-.menu-card.primary .card-bar { background: var(--olive); }
-.menu-card.ready   .card-bar { background: var(--accent); }
-.card-body {
-  flex: 1;
-  padding: 16px 18px;
-}
-.card-label {
-  font-size: 10px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 4px;
-}
-.card-title {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--bright);
-}
-.card-desc {
-  font-size: 13px;
-  color: var(--dim);
-  margin-top: 3px;
-}
-.card-icon {
-  width: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  flex-shrink: 0;
-}
-.marked-badge {
-  display: none;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--accent);
-  margin-top: 6px;
-  letter-spacing: 1px;
-}
-.marked-badge.show { display: block; }
-.perm-note {
-  margin-top: 24px;
-  font-size: 11px;
-  color: var(--dim);
-  text-align: center;
-  letter-spacing: 1px;
-  line-height: 1.7;
-}
-
-/* ── GPS Pill (shared in all headers) ──── */
-.gps-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(13, 18, 16, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 30px;
-  padding: 8px 16px;
-  font-family: var(--mono);
-  font-size: 12px;
 }
 .gps-dot {
   width: 8px;

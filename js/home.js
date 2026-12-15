@@ -137,16 +137,18 @@ async function goHomeNav() {
   });
   detachCam('vid-mark');
   detachCam('vid-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
   stopAlarm();
   if (typeof stopARLoop === 'function') stopARLoop();
 
   const nav = document.getElementById('s-home-nav');
   nav.classList.add('on');
   await attachCam('vid-home-nav');
+  if (typeof startAutoContrast === 'function') startAutoContrast('vid-home-nav', '#s-home-nav .hm-gps');
 
   _homeTarget = null;
   document.getElementById('homeNavStats').style.display = 'none';
-  document.getElementById('homeNavTitle').textContent = 'Ziel wählen';
+  document.getElementById('homeNavTitle').textContent = 'pick a target';
   startHomeARLoop();
 }
 
@@ -154,6 +156,7 @@ function goHomeBack() {
   const nav = document.getElementById('s-home-nav');
   nav.classList.remove('on');
   detachCam('vid-home-nav');
+  if (typeof stopAutoContrast === 'function') stopAutoContrast();
   stopHomeAlarm();
   stopHomeARLoop();
 
@@ -163,7 +166,7 @@ function goHomeBack() {
   const vid = document.getElementById('vid-home-nav');
   if (vid) vid.style.opacity = '1';
   const btn = document.getElementById('btnToggleMap');
-  if (btn) { btn.textContent = '🗺 Karte'; btn.style.borderColor = 'rgba(255,255,255,0.2)'; }
+  if (btn) btn.classList.remove('active');
 
   // Zurück zur Ziel-Liste (nicht ins Hauptmenü) → der Nutzer kann direkt ein
   // anderes Ziel wählen. Wenn keine Ziele mehr existieren, ins Hauptmenü.
@@ -187,7 +190,7 @@ function targetDistText(t) {
 
 // Nur die Distanz-Texte aktualisieren (kein Rebuild → keine verlorenen Taps).
 function updateTargetListDistances() {
-  document.querySelectorAll('#targetListBody .saved-dist[data-dist-type]').forEach(el => {
+  document.querySelectorAll('#targetListBody .tl-dist[data-dist-type]').forEach(el => {
     const t = getFirstByType(el.getAttribute('data-dist-type'));
     if (t) el.textContent = targetDistText(t);
   });
@@ -199,9 +202,9 @@ function renderTargetList() {
   if (!body) return;
 
   const defs = [
-    { type: 'anschuss', icon: 'assets/icons/anschuss.png', label: 'Anschuss' },
-    { type: 'hochsitz', icon: 'assets/icons/hochsitz.png', label: 'Hochsitz' },
-    { type: 'auto',     icon: 'assets/icons/auto.png',     label: 'Auto' },
+    { type: 'anschuss', icon: 'assets/icons/anschuss.png', label: 'Shot site' },
+    { type: 'hochsitz', icon: 'assets/icons/hochsitz.png', label: 'High seat' },
+    { type: 'auto',     icon: 'assets/icons/auto.png',     label: 'Car' },
   ];
 
   body.innerHTML = '';
@@ -211,18 +214,24 @@ function renderTargetList() {
     if (!t) return;
     count++;
 
+    // Ganze Zeile = hinführen, X = löschen (wie im home-Screen).
     const item = document.createElement('div');
-    item.className = 'saved-item';
+    item.className = 'tl-row';
     item.innerHTML =
-      '<img src="' + icon + '" style="width:36px;height:auto;">' +
-      '<div class="saved-info">' +
-        '<div class="saved-name">' + label + '</div>' +
-        '<div class="saved-dist" data-dist-type="' + type + '">' + targetDistText(t) + '</div>' +
-      '</div>' +
-      '<button class="saved-go" type="button">Hinführen</button>' +
-      '<button class="saved-del" type="button">✕</button>';
-    item.querySelector('.saved-go').onclick  = () => navToTarget(type);
-    item.querySelector('.saved-del').onclick = () => deleteTargetFromList(type);
+      '<img class="tl-pin" src="' + icon + '" alt="">' +
+      '<div class="tl-name">' + label + '</div>' +
+      '<div class="tl-dist" data-dist-type="' + type + '">' + targetDistText(t) + '</div>' +
+      '<button class="tl-x" type="button" aria-label="Delete">' +
+        '<svg viewBox="0 0 18 18" width="14" height="14" fill="none">' +
+          '<line x1="1.5" y1="1.5" x2="16.5" y2="16.5" stroke="#192407" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<line x1="16.5" y1="1.5" x2="1.5" y2="16.5" stroke="#192407" stroke-width="2.6" stroke-linecap="round"/>' +
+        '</svg>' +
+      '</button>';
+    item.onclick = () => navToTarget(type);
+    item.querySelector('.tl-x').onclick = (e) => {
+      e.stopPropagation();                 // sonst feuert auch das Hinführen
+      deleteTargetFromList(type);
+    };
     body.appendChild(item);
   });
 
@@ -243,7 +252,7 @@ function deleteTargetFromList(type) {
 
 function selectHomeTarget(type) {
   _homeTarget = type;
-  const labels = { hochsitz: 'Hochsitz', auto: 'Auto', anschuss: 'Anschuss' };
+  const labels = { hochsitz: 'high seat', auto: 'car', anschuss: 'shot site' };
   document.getElementById('homeNavTitle').textContent = labels[type] || type;
   // Info-Kärtchen (Entfernung/Kurs/Höhe) in der Bildmitte bewusst AUS —
   // die Entfernung steht bereits am Marker, mehr braucht die Navigation nicht.

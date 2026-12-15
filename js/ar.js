@@ -13,7 +13,7 @@
 let _tiltEMA = null;
 
 // App-Version fürs Debug-HUD. WICHTIG: zusammen mit sw.js VERSION hochzählen!
-const AR_HUD_VERSION = 'v23-46';
+const AR_HUD_VERSION = 'v23-47';
 
 // ── AR: Mark-Nav (Anschuss) ────────────────
 function renderAR() {
@@ -28,7 +28,7 @@ function renderAR() {
   // Keine Meterzahl mehr (unzuverlässig bei weiten Schüssen). Stattdessen der
   // ehrliche Zustand: "Zielbereich" im Suchradius, sonst führt nur die Richtung.
   const inZone = dist <= Math.max(searchRadiusFor(tgt), 8);
-  document.getElementById('nDist').textContent = inZone ? 'Zielbereich' : '––';
+  document.getElementById('nDist').textContent = inZone ? 'in zone' : '—';
   document.getElementById('nBear').textContent = Math.round(bearing) + '\u00b0';
   document.getElementById('nAlt').textContent  = (altDiff >= 0 ? '+' : '') + Math.round(altDiff) + ' m';
   document.getElementById('nDist').className   = 'nv' + (inZone ? ' close' : '');
@@ -353,7 +353,7 @@ function renderHomeAR() {
 
     // Label mit Distanz
     const lbl = document.getElementById(labelId);
-    const labelNames = { hochsitz: 'Hochsitz', auto: 'Auto', anschuss: 'Anschuss' };
+    const labelNames = { hochsitz: 'High seat', auto: 'Car', anschuss: 'Shot site' };
     if (lbl) {
       const name = labelNames[type] || type;
       // KEINE Meterzahl mehr: bei weiten Bergschüssen ist sie unzuverlässig
@@ -361,7 +361,7 @@ function renderHomeAR() {
       // vor. Die Richtung (Pin + Größe) führt zum Ziel; im Suchradius sagt die
       // App ehrlich "jetzt suchen". Entscheidung Leif nach 330-m-Bergschuss.
       if (inSearchZone) {
-        lbl.textContent = name + ' · Zielbereich — suchen';
+        lbl.textContent = name + ' · search here';
         lbl.classList.add('in-zone');
       } else {
         lbl.textContent = name;

@@ -33,8 +33,7 @@ function toggleHomeMap() {
       const el = document.getElementById(id);
       if (el) { el.style.display = 'none'; el.style.visibility = 'hidden'; }
     });
-    btn.textContent = '📷 AR';
-    btn.style.borderColor = 'var(--accent)';
+    btn.classList.add('active');
     initHomeMap();
   } else {
     mapDiv.style.display = 'none';
@@ -46,8 +45,7 @@ function toggleHomeMap() {
       const el = document.getElementById(id);
       if (el) { el.style.display = 'none'; el.style.visibility = ''; }
     });
-    btn.textContent = '🗺 Karte';
-    btn.style.borderColor = 'rgba(255,255,255,0.2)';
+    btn.classList.remove('active');
   }
 }
 
@@ -56,7 +54,7 @@ function initHomeMap() {
 
   if (!_homeMap) {
     _homeMap = L.map('home-map', {
-      zoomControl:        true,
+      zoomControl:        false,   // +/- laegen sonst ueber dem Back-Button
       attributionControl: false,
     }).setView([S.lat, S.lon], 16);
 
@@ -87,7 +85,7 @@ function initHomeMap() {
     if (!t) return;
 
     const iconSrc = type === 'hochsitz' ? HOCHSITZ_ICON : AUTO_ICON;
-    const label   = type === 'hochsitz' ? 'Hochsitz' : 'Auto';
+    const label   = type === 'hochsitz' ? 'High seat' : 'Car';
     const pinIcon = createMapPinIcon(iconSrc, label);
 
     if (_homeMapMarkers[type]) {
@@ -120,9 +118,9 @@ function initHomeMap() {
 function updateHomeMapMarkers() {
   if (!_homeMap) return;
   const allTypes = [
-    { type: 'hochsitz', iconSrc: HOCHSITZ_ICON, label: 'Hochsitz' },
-    { type: 'auto',     iconSrc: AUTO_ICON,     label: 'Auto' },
-    { type: 'anschuss', iconSrc: ANSCHUSS_ICON, label: 'Anschuss' },
+    { type: 'hochsitz', iconSrc: HOCHSITZ_ICON, label: 'High seat' },
+    { type: 'auto',     iconSrc: AUTO_ICON,     label: 'Car' },
+    { type: 'anschuss', iconSrc: ANSCHUSS_ICON, label: 'Shot site' },
   ];
   allTypes.forEach(({ type, iconSrc, label }) => {
     const t = GLOBAL_TARGETS[type];
@@ -245,9 +243,10 @@ function createMapPinIcon(iconSrc, label) {
       '<div style="width:60px;text-align:center;line-height:0;pointer-events:none;">' +
         '<img src="' + iconSrc + '" style="width:48px;height:60px;display:inline-block;' +
         'filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));">' +
-        '<div style="line-height:1.1;margin-top:2px;background:rgba(0,0,0,0.65);' +
-        'color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;' +
-        'white-space:nowrap;font-family:monospace;letter-spacing:1px;display:inline-block;">' +
+        '<div style="line-height:1.1;margin-top:3px;background:rgba(25,36,7,0.78);' +
+        'color:#fff;font-size:13px;padding:3px 8px;border-radius:5.262px;' +
+        'white-space:nowrap;font-family:Arial,Helvetica,sans-serif;' +
+        'font-style:italic;display:inline-block;">' +
           label +
         '</div>' +
       '</div>',
