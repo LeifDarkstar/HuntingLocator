@@ -949,6 +949,100 @@
   color: #fff;
 }
 
+/* ── Turm-Entfernung (Rifleman's Rule) ──
+   Der Laser misst die schraege Linie. Am Ballistikturm wird die
+   WAAGERECHTE Entfernung eingestellt: einstellen = gelasert x cos(Winkel).
+   Gilt bergauf wie bergab gleichermassen. */
+.mk-tur {
+  position: absolute;
+  left: 6.15%;
+  top: 57.46%;
+  width: 87.69%;
+  height: 105px;
+  z-index: 4;
+  background: rgba(25, 36, 7, 0.6);
+}
+.mk-tur-lab     { left: 4.09%; }
+.mk-tur-steplab { right: 12px; }
+.mk-tur-val {
+  position: absolute;
+  left: 2.92%;
+  top: 26px;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 42px;
+  line-height: 1.1;
+  color: #fff;
+  white-space: nowrap;
+}
+/* .live = Winkel ist gross genug, dass die Korrektur zaehlt */
+.mk-tur.live .mk-tur-val { color: #F4C247; }
+.mk-tur-sub {
+  position: absolute;
+  left: 4.09%;
+  top: 80px;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+.mk-tur.live .mk-tur-sub { color: #fff; }
+.mk-tur-next {
+  position: absolute;
+  right: 12px;
+  top: 80px;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1.15;
+  color: #F4C247;
+  white-space: nowrap;
+}
+.mk-tur-steps {
+  position: absolute;
+  right: 10px;
+  top: 22px;
+  display: flex;
+  gap: 4px;
+}
+.mk-tur-step {
+  height: 22px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 3px;
+  background: rgba(25, 36, 7, 0.63);
+  color: rgba(255, 255, 255, 0.8);
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 11px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mk-tur-step.active { background: #F4C247; color: #192407; }
+.mk-tur-step:active { filter: brightness(0.9); }
+/* kleines "i" — erklaert den Winkelmodus (EHR/ABC) per Toast */
+.mk-tur-info {
+  position: absolute;
+  left: 64px;
+  top: 4px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid #F4C247;
+  border-radius: 50%;
+  background: transparent;
+  color: #F4C247;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Gesperrter Aktions-Button (Snap-Ampel setzt .disabled) */
 .cal-cta.disabled {
   opacity: 0.5;

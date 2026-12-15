@@ -18,6 +18,87 @@ function setShotPosition(pos) {
   });
 }
 
+/* ══════════════════════════════════════════
+   Turm-Entfernung (Rifleman's Rule)
+   Der Laser misst die schraege Linie zum Stueck (Hypotenuse). Die
+   Schwerkraft zieht das Geschoss aber nur auf der WAAGERECHTEN Strecke
+   nach unten — und genau die wird am Ballistikturm eingestellt:
+
+       einstellen = gelasert x cos(Winkel)
+
+   Bergauf und bergab gilt dasselbe: beide Male ist der einzustellende
+   Wert kuerzer. Darum rechnen wir mit |tilt|.
+   ══════════════════════════════════════════ */
+
+const TURRET_STEPS = [1, 10, 25, 50];   // Markierungs-Abstand am Turm (1 = genau)
+let _turretStep = loadValue('turretStep', 25);
+if (!TURRET_STEPS.includes(_turretStep)) _turretStep = 25;
+
+function setTurretStep(step) {
+  if (!TURRET_STEPS.includes(step)) return;
+  _turretStep = step;
+  saveValue('turretStep', step);
+  TURRET_STEPS.forEach(s => {
+    const b = document.getElementById('turStep-' + s);
+    if (b) b.classList.toggle('active', s === step);
+  });
+  updateTurret();
+}
+
+function showTurretInfo() {
+  toast('Hat dein Entfernungsmesser schon einen Winkelmodus (EHR/ABC), zeigt er die korrigierte Entfernung bereits an — dann nicht noch einmal umrechnen.');
+}
+
+function updateTurret() {
+  const box = document.getElementById('markTurret');
+  if (!box) return;
+  const elV = document.getElementById('turVal');
+  const elS = document.getElementById('turSub');
+  const elN = document.getElementById('turNext');
+
+  const inp  = document.getElementById('distInp');
+  const dist = inp ? parseFloat(inp.value) : NaN;
+
+  if (!dist || dist <= 0) {
+    box.classList.remove('live');
+    if (elV) elV.textContent = '—';
+    if (elS) elS.textContent = 'Laser distance first';
+    if (elN) elN.textContent = '';
+    return;
+  }
+
+  const ang  = Math.abs((S.snap && typeof S.snap.tilt === 'number') ? S.snap.tilt : 0);
+  const hor  = dist * Math.cos(ang * Math.PI / 180);
+  const diff = dist - hor;
+
+  // Unter ~3 Grad liegt der Unterschied unter 0,15 % — nicht hervorheben.
+  const relevant = ang >= 3 && diff >= 1;
+  box.classList.toggle('live', relevant);
+
+  if (elV) elV.textContent = Math.round(hor) + ' m';
+
+  if (elS) {
+    if (relevant) {
+      const dir = (S.snap.tilt > 0 ? '▲' : '▼');   // bergauf / bergab
+      elS.textContent = dir + ' ' + ang + '° · −' + Math.round(diff) + ' m vs. lasered';
+    } else {
+      elS.textContent = 'Flat shot — use the lasered distance';
+    }
+  }
+
+  if (elN) {
+    elN.textContent = (relevant && _turretStep > 1)
+      ? 'next mark ' + (Math.round(hor / _turretStep) * _turretStep) + ' m'
+      : '';
+  }
+
+  // Einmaliger Hinweis: Entfernungsmesser mit Winkelmodus nicht doppelt rechnen.
+  if (relevant && !loadValue('turretHintSeen', false)) {
+    saveValue('turretHintSeen', true);
+    showTurretInfo();
+  }
+}
+
 function snapAim() {
   if (!S.lat || !S.lon) { toast('Warte auf GPS…', true); return; }
 
@@ -80,6 +161,8 @@ function snapAim() {
 
   // Segment-Buttons auf zuletzt benutzten Wert setzen
   setShotPosition(_shotPosition);
+  // Turm-Anzeige zuruecksetzen (rendert auch die Schritt-Knoepfe)
+  setTurretStep(_turretStep);
 
   // Foto-Flash
   const fl = document.createElement('div');
@@ -121,6 +204,7 @@ function doMark() {
     alt:   tgtAlt,
     meta: {
       snapDist:        dist,
+      turretDist:      Math.round(hD),       // waagerechte Entfernung = Turm-Einstellung
       snapHeading:     S.snap.heading,
       snapHeadingRaw:  S.snap.headingRaw,    // ohne Kompass-Offset
       snapHeadingAcc:  S.snap.headingAcc,    // Kompass-Genauigkeit beim Snap, in Grad (iOS)

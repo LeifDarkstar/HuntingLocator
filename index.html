@@ -50,7 +50,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-45</div>
+  <div class="splash-version" id="splashVersion">v23-46</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -549,8 +549,24 @@
 
     <div class="mk-lab mk-lab-abs" style="left:9.74%;top:40.99%;">Distance</div>
     <div class="mk-dist-row">
-      <input class="mk-dist" type="number" id="distInp" placeholder="0" min="1" max="999" inputmode="decimal">
+      <input class="mk-dist" type="number" id="distInp" placeholder="0" min="1" max="999" inputmode="decimal" oninput="updateTurret()">
       <span class="mk-unit">m</span>
+    </div>
+
+    <!-- Turm-Entfernung: einstellen = gelasert x cos(Winkel) -->
+    <div class="mk-tur" id="markTurret">
+      <div class="mk-lab mk-tur-lab">At turret</div>
+      <button type="button" class="mk-tur-info" onclick="showTurretInfo()" aria-label="Info">i</button>
+      <div class="mk-lab mk-tur-steplab">Steps</div>
+      <div class="mk-tur-steps">
+        <button type="button" class="mk-tur-step" id="turStep-1"  onclick="setTurretStep(1)">exact</button>
+        <button type="button" class="mk-tur-step" id="turStep-10" onclick="setTurretStep(10)">10</button>
+        <button type="button" class="mk-tur-step" id="turStep-25" onclick="setTurretStep(25)">25</button>
+        <button type="button" class="mk-tur-step" id="turStep-50" onclick="setTurretStep(50)">50</button>
+      </div>
+      <div class="mk-tur-val" id="turVal">&mdash;</div>
+      <div class="mk-tur-sub" id="turSub">Laser distance first</div>
+      <div class="mk-tur-next" id="turNext"></div>
     </div>
 
   <div class="mk-panel">
