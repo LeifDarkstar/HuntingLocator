@@ -425,6 +425,93 @@ Kegel:        Öffnungswinkel = arctan(Streuung), min ~10°, max ~60°
 
 ---
 
+## 13. Wolfpack — Feature-Design (Brainstorming Dez 2026)
+
+**Stand v23-48 (Dez 2026): Stufe 1 / Schritt 1 gebaut** — js/wolfpack.js +
+css/wolfpack.css, Screen `#s-wolfpack` (data-st profile|lobby|pack): Name+Farbe
+(localStorage `hound.wolfpackProfile`), Rudel gründen (6-stelliger Code ohne
+0/O/1/I/L), beitreten, Mitgliederliste live mit online/offline (onDisconnect),
+verlassen / „end hunt" (Gründer löscht `packs/{code}`). Aktives Rudel in
+`hound.wolfpackCode` → Wiedereintritt nach App-Neustart.
+Firebase-Projekt `hound-wolfpack` (Spark, RTDB europe-west1, Anonymous Auth an).
+SDK = compat 10.12.2 von gstatic, wird erst beim Öffnen der Rubrik geladen und
+vom SW gecacht. **Datenbank-Regeln liegen in `firebase-rules.json`** — Leif
+fügt sie in der Konsole unter Echtzeitdatenbank → Regeln ein (bei Änderung neu
+einfügen). Datenmodell der Targets hat schon `owner`, `wolfpackId`, `color`.
+Nächste Schritte siehe 13.3 (Positionen, Ziele teilen, QR, Aufräumen).
+
+### 13.1 Ausbaustufen (Leif will Stufe 0 + 1)
+
+| Stufe | Inhalt | Server |
+|---|---|---|
+| **0** | Ziel teilen per Link/QR (Anschuss, Hochsitz, Auto, Wild) — z. B. Anschuss an Hundeführer | keiner, Daten stecken im Link |
+| **1** | „Rudel": Live-Positionen + geteilte Ziele per Gruppen-Code | Firebase (kostenlos) |
+| 2 | Drückjagd-Modus: Stände anlegen/zuweisen, Sicherheits-Sektoren | später |
+| 3 | Statusmeldungen per Knopf („Schuss", „Wild liegt", „Brauche Hund"), Blutspur teilen | später |
+
+Empfehlung: Stufe 0 zuerst bauen und im Revier testen, dann Firebase.
+
+### 13.2 Kosten — Leif-Vorgabe: KEINE Kosten
+
+- Firebase **Spark-Tarif**, ohne Zahlungsmittel → kann nichts berechnen; bei
+  Limit stoppt der Dienst statt Rechnung. **Nie auf Blaze upgraden.**
+- Realtime Database bevorzugt (günstig für häufige Positions-Updates).
+  Grobe Rechnung: 8 Jäger × 4 h × alle 15 s ≈ 10–20 MB pro Jagd, frei ~10 GB/Monat,
+  max. 100 gleichzeitige Verbindungen. Freimengen beim Einrichten nochmal prüfen.
+- Ohne Blaze: keine Cloud Functions → **keine Push-Nachrichten bei gesperrtem
+  iPhone**. Meldungen nur bei offener App.
+- Firebase-Projekt legt Leif selbst in der Konsole an (Claude führt Klick für Klick).
+  Firebase-Config im Client ist öffentlich — Absicherung über Security Rules.
+
+### 13.3 Ablauf Rudel (Stufe 1)
+
+1. Einmalig: Name + Farbe eingeben, Firebase **Anonymous Auth** (kein Passwort,
+   keine E-Mail). Gemerkt in localStorage.
+2. „Rudel gründen" → kurzer Code (z. B. `WALD-47`) + QR.
+3. „Rudel beitreten" → QR **mit der h.o.u.n.d.-Kamera** scannen oder Code tippen.
+   NICHT mit iPhone-Kamera: Link öffnet sonst Safari, und Safari hat auf iOS
+   getrennten Speicher von der installierten PWA.
+4. Während der Jagd: alle als farbige Punkte mit Namen auf Karte + AR; eigene
+   Position ~alle 15 s solange App offen. Geteilte Ziele erscheinen bei allen.
+5. Funkloch: Firebase puffert offline und sendet nach; bei anderen wird der
+   Punkt grau mit „zuletzt vor X Min.".
+6. „Jagd beenden" (Gründer) → Rudel zu, Positionen gelöscht. Auto-Verfall nach
+   ~24 h. Gründer kann Teilnehmer entfernen.
+
+Praxis: Beitreten braucht einmal Netz → ggf. am Vorabend gründen, Code per WhatsApp.
+
+### 13.4 Grenzen
+
+- iOS-PWA sendet **nicht im Hintergrund** — Display aus = Position friert ein.
+  Hilfe: Wake Lock (Display anlassen, kostet Akku) + ehrliche „vor X Min."-Anzeige.
+- **Android:** Rudel/Firebase laufen dort. h.o.u.n.d. selbst ist auf Android
+  aber unsicher: sensors.js hört auf `deviceorientationabsolute` UND
+  `deviceorientation` — auf Android ist `alpha` beim zweiten nicht
+  nord-bezogen, beide überschreiben sich → Kompass springt vermutlich
+  (nur Code gelesen, nicht getestet). Vor Wolfpack fixen, mit echtem
+  Android-Gerät testen.
+
+### 13.5 Wild markieren → Mitjäger pirscht an (Leif-Wunsch)
+
+- Neuer Zieltyp „Wild" (Arbeitsname), Markieren wie Anschuss (Kamera + Laser),
+  optional Art: Hirsch / Sau / Reh / Gams.
+- „ans Rudel" → erscheint in der **Zielliste jedes Mitjägers** in der Farbe des
+  Absenders: „Hirsch · von Leif · vor 1 Min.", antippen → Karte/AR führt hin.
+- Alter gut sichtbar, ältere Sichtungen verblassen. Erneutes Markieren
+  **aktualisiert** den Pin (kein zweiter Eintrag).
+- **Kein Ankunfts-Piepen** bei Wild-Zielen (Pirsch!), nur still „noch ca. 80 m".
+- Pirschender Jäger ist für alle sichtbar (Sicherheit).
+- Wild-Sichtungen verfallen nach einigen Stunden; geteilte **Anschüsse** bleiben
+  in der eigenen Liste, bis man sie selbst löscht.
+- Idee für später: Windrichtung am Ziel (kostenloser Wetterdienst, z. B. Open-Meteo).
+
+### 13.6 Offen
+
+- Darf jeder ein Rudel gründen oder nur Jagdleiter?
+- Konkretes UI für „Teilen"-Knopf und Empfang (Stufe 0) — als Nächstes skizzieren.
+
+---
+
 ## 11. Zugehörige Dokumente
 
 - `hound_projektdoku.docx` — die alte, ausführliche Projektdoku (April 2026).

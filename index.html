@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/cam.css">
 <link rel="stylesheet" href="css/track.css">
+<link rel="stylesheet" href="css/wolfpack.css">
 </head>
 <body>
 
@@ -50,7 +51,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-47</div>
+  <div class="splash-version" id="splashVersion">v23-49</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -88,7 +89,7 @@
       <div class="hm-desc">Follow the blood trail and<br>find your prey.</div>
       <img class="hm-pin" src="assets/pins/blood.png" alt="">
     </button>
-    <button class="hm-card hm-soon" onclick="goRubrik('wolfpack')">
+    <button class="hm-card" onclick="goRubrik('wolfpack')">
       <div class="hm-title">wolfpack</div>
       <div class="hm-desc">Hunt together, share targets,<br>and plan your strategy.</div>
       <img class="hm-pin" src="assets/pins/wolf.png" alt="">
@@ -128,6 +129,64 @@
     <!-- dynamisch befüllt von renderTargetList() -->
   </div>
   <div class="tl-empty" id="targetListEmpty" style="display:none;">No targets saved yet.</div>
+</div>
+
+<!-- ══ WOLFPACK (Rudel) ═══════════════════
+     data-st: profile (Name+Farbe) | lobby (gründen/beitreten) | pack (im Rudel) -->
+<div id="s-wolfpack" data-st="lobby">
+  <img class="hm-bg" src="assets/menu-bg.jpg" alt="">
+
+  <button class="home-back" onclick="goMainMenu()" aria-label="Zurueck">
+    <svg viewBox="0 0 21 17" width="18" height="15" fill="none">
+      <line x1="1.2" y1="8.4" x2="19.9" y2="8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="1"  stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="15.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="dbg-btn" onclick="toggleDebugHud()" aria-label="Debug">
+    <svg viewBox="0 0 26 26" width="26" height="26" fill="none">
+      <path d="M13 5L21.66 19.25H4.34L13 5Z" fill="white"/>
+    </svg>
+  </button>
+  <div class="hm-gps">
+    <span class="gps-dot" id="gpsDWp"></span>
+    <span id="gpsTWp">GPS…</span>
+  </div>
+
+  <div class="scr-title">wolfpack</div>
+  <div class="tl-panel"></div>
+
+  <!-- Profil: einmalig Name + Farbe -->
+  <div class="wp-block wp-profile">
+    <div class="wp-label">your name</div>
+    <input id="wpNameInput" class="wp-input" type="text" maxlength="24"
+           autocomplete="off" autocapitalize="words" placeholder="e.g. Leif">
+    <div class="wp-label">your color</div>
+    <div class="wp-swatches" id="wpSwatches"></div>
+    <button class="scr-cta wp-inline" onclick="wpSaveProfile()">save</button>
+  </div>
+
+  <!-- Lobby: gründen oder beitreten -->
+  <div class="wp-block wp-lobby">
+    <button class="wp-me" id="wpMe" onclick="wpEditProfile()">–</button>
+    <button class="scr-cta wp-inline wp-act" onclick="wpCreatePack()">start a pack</button>
+    <div class="wp-label">or join with code</div>
+    <div class="wp-join">
+      <input id="wpCodeInput" class="wp-input wp-code-in" type="text" maxlength="7"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="ABC-123" oninput="wpCodeInput(this)">
+      <button class="scr-cta wp-join-btn wp-act" onclick="wpJoinPack()">join</button>
+    </div>
+  </div>
+
+  <!-- Im Rudel: Code + Mitglieder -->
+  <div class="wp-block wp-pack">
+    <div class="wp-label">pack code</div>
+    <div class="wp-code" id="wpCodeShow">–</div>
+    <div class="wp-label" id="wpCount">–</div>
+    <div id="wpMembers"></div>
+  </div>
+  <button class="scr-cta dark wp-leave" id="wpLeaveBtn" onclick="wpLeavePack()">leave pack</button>
 </div>
 
 <!-- ══ TRACK (Blutspur sammeln) ═══════════ -->
@@ -680,6 +739,10 @@
   <button class="scr-cta dark" onclick="goHome()">Mark new shot</button>
 </div>
 
+<!-- SOS (Figma 76:11) — EIN Knopf fuer alle Screens nach dem Splash.
+     Ausgeblendet solange #s-splash.on (CSS in base.css). Funktion folgt. -->
+<button id="sos-btn" onclick="sosPressed()" aria-label="SOS">SOS</button>
+
 <div id="toast"></div>
 
 <!-- ══ SCRIPTS ════════════════════════════
@@ -701,6 +764,7 @@
 <script src="js/ar.js"></script>
 <script src="js/map.js"></script>
 <script src="js/track.js"></script>
+<script src="js/wolfpack.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/mark.js"></script>
 <script src="js/home.js"></script>

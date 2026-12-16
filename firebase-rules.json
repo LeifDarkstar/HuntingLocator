@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "packs": {
+      "$code": {
+        ".write": "auth != null && data.child('meta/owner').val() === auth.uid && !newData.exists()",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && newData.child('owner').val() === auth.uid",
+          ".validate": "newData.hasChildren(['owner', 'createdAt', 'expiresAt']) && newData.child('expiresAt').isNumber()"
+        },
+        "members": {
+          ".read": "auth != null && data.child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('packs/' + $code + '/meta').exists()",
+            ".validate": "newData.hasChildren(['name', 'color']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('color').isString() && newData.child('color').val().length <= 9"
+          }
+        }
+      }
+    }
+  }
+}

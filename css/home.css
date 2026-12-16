@@ -432,7 +432,7 @@
 .scr-cta:active { filter: brightness(0.92); }
 .scr-cta.dark   { background: rgba(25, 36, 7, 0.78); color: #fff; }
 
-/* ── Debug-Knopf (rot, Figma 40:114) ──
+/* ── Debug-Knopf (grau, Figma 41:219 — vorher rot 40:114) ──
    Schaltet das Debug-Fenster ein/aus. Sitzt direkt rechts neben dem
    Back-Button (left 59px); auf Screens ohne Back-Button ganz links. */
 .dbg-btn {
@@ -445,7 +445,7 @@
   padding: 0;
   border: none;
   border-radius: 2.2px;
-  background: #FF0000;
+  background: #666666;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -554,7 +554,7 @@
    goldener Ring aussen (r40.5, 1px), mittig bei ~82,6% von oben. KEIN Glühen. */
 #btn-central-nav {
   position: absolute;
-  top: 82.6%;
+  top: 47.04%;                 /* Figma 3:74: Mitte bei 397/844 (zwischen den Karten) */
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 20;

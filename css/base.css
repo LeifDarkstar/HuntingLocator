@@ -94,3 +94,31 @@ html, body {
   0%, 100% { transform: translateX(-50%) translateY(0); }
   50%      { transform: translateX(-50%) translateY(-12px); }
 }
+
+/* ══════════════════════════════════════════
+   SOS-KNOPF (Figma 76:11) — global, auf allen Screens nach dem Splash.
+   Gleiche Kopfzeile wie Back/Debug (Figma top 16 = safe-area + 10px),
+   left 144/390, 109x42, rot, Arial Bold Italic 24px.
+   ══════════════════════════════════════════ */
+#sos-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 36.92%;
+  z-index: 95;               /* ueber allen Screens + Debug-HUD (90) */
+  width: 109px;
+  height: 42px;
+  padding: 0;
+  border: 1.101px solid #FF0000;
+  border-radius: 2.751px;
+  background: #FF0000;
+  color: #fff;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#sos-btn:active { filter: brightness(0.85); }
+#s-splash.on ~ #sos-btn { display: none; }

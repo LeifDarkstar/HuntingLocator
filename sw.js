@@ -4,7 +4,7 @@
    Beim Update: Version unten hochzählen (vX.Y).
    ══════════════════════════════════════════ */
 
-const VERSION = 'hound-v23-47';   // ⬅ bei jedem Release inkrementieren
+const VERSION = 'hound-v23-49';   // ⬅ bei jedem Release inkrementieren
 
 const APP_SHELL = [
   './',
@@ -18,6 +18,7 @@ const APP_SHELL = [
   'css/home.css',
   'css/cam.css',
   'css/track.css',
+  'css/wolfpack.css',
 
   // JS
   'js/state.js',
@@ -31,6 +32,7 @@ const APP_SHELL = [
   'js/mark.js',
   'js/home.js',
   'js/track.js',
+  'js/wolfpack.js',
   'js/calibration.js',
   'js/splash.js',
   'js/app.js',
@@ -102,7 +104,9 @@ self.addEventListener('fetch', event => {
   // Leaflet vom CDN (unpkg): Cache first, Netz als Fallback.
   // Beim ersten Besuch wird die Datei heruntergeladen + gecacht,
   // danach funktioniert die Karte auch offline.
-  if (url.hostname === 'unpkg.com') {
+  // Firebase-SDK (gstatic, feste Version): wie Leaflet einmal cachen.
+  // Die Datenbank-Verbindung selbst laeuft per WebSocket am SW vorbei.
+  if (url.hostname === 'unpkg.com' || url.hostname === 'www.gstatic.com') {
     event.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
         const copy = res.clone();

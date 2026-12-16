@@ -4,6 +4,12 @@
    + leaveSplash (Splash → Hauptmenü)
    ══════════════════════════════════════════ */
 
+// SOS — Knopf steht schon (Figma 76:11), die Funktion wird als Naechstes
+// gemeinsam ausgearbeitet.
+function sosPressed() {
+  toast('SOS-Funktion folgt in einer der nächsten Versionen.');
+}
+
 function leaveSplash() {
   const splash = document.getElementById('s-splash');
   // Sofort ausblenden – keine Animation die blockieren könnte
@@ -79,7 +85,7 @@ function goHome() {
 
 function goMainMenu() {
   // Nur classList – niemals mit style.display auf Screen-Elementen mischen
-  ['s-home', 's-mark', 's-nav', 's-mark-menu', 's-home-nav', 's-target-list', 's-track'].forEach(id => {
+  ['s-home', 's-mark', 's-nav', 's-mark-menu', 's-home-nav', 's-target-list', 's-track', 's-wolfpack'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('on');
   });
@@ -124,6 +130,8 @@ function goRubrik(name) {
     document.getElementById('s-mark-menu').classList.add('on');
   } else if (name === 'track') {
     openTrack();
+  } else if (name === 'wolfpack') {
+    openWolfpack();
   } else {
     document.getElementById('s-main').classList.add('on');
     toast('Coming soon – wird in einer späteren Version verfügbar sein.');

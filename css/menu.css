@@ -75,7 +75,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hm-card:active { filter: brightness(0.9); }
-.hm-card.hm-soon { background: rgba(25, 36, 7, 0.63); }  /* wolfpack dunkler */
 
 .hm-title {
   font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
@@ -95,8 +94,6 @@
   margin-top: 6px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
-.hm-soon .hm-title,
-.hm-soon .hm-desc { color: rgba(255, 255, 255, 0.33); }
 
 /* Pin — mittig im unteren Kartenbereich (Figma 68×85), leichtes Schweben */
 .hm-pin {
@@ -119,7 +116,6 @@
 .hm-card:nth-child(2) .hm-pin { animation-delay: 0.35s; }
 .hm-card:nth-child(3) .hm-pin { animation-delay: 0.70s; }
 .hm-card:nth-child(4) .hm-pin { animation-delay: 1.05s; }
-.hm-soon .hm-pin { opacity: 0.40; }
 
 /* ── Shared menu card (auf home+mark Submenus) ── */
 .menu {

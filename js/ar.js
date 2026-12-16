@@ -13,7 +13,7 @@
 let _tiltEMA = null;
 
 // App-Version fürs Debug-HUD. WICHTIG: zusammen mit sw.js VERSION hochzählen!
-const AR_HUD_VERSION = 'v23-47';
+const AR_HUD_VERSION = 'v23-49';
 
 // ── AR: Mark-Nav (Anschuss) ────────────────
 function renderAR() {
@@ -214,7 +214,7 @@ function ensureDebugHud() {
   return el;
 }
 
-// Debug-Fenster ist standardmaessig AUS und wird ueber den roten Knopf
+// Debug-Fenster ist standardmaessig AUS und wird ueber den grauen Knopf
 // (toggleDebugHud) ein-/ausgeschaltet. Solange es an ist, aktualisiert ein
 // eigener Timer die Werte — dadurch funktioniert es auf ALLEN Screens,
 // nicht nur waehrend der AR-Loop laeuft.
