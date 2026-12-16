@@ -4,12 +4,6 @@
    + leaveSplash (Splash → Hauptmenü)
    ══════════════════════════════════════════ */
 
-// SOS — Knopf steht schon (Figma 76:11), die Funktion wird als Naechstes
-// gemeinsam ausgearbeitet.
-function sosPressed() {
-  toast('SOS-Funktion folgt in einer der nächsten Versionen.');
-}
-
 function leaveSplash() {
   const splash = document.getElementById('s-splash');
   // Sofort ausblenden – keine Animation die blockieren könnte

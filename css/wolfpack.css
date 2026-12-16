@@ -153,3 +153,6 @@
 /* Verlassen / Jagd beenden — nur im Rudel sichtbar */
 .wp-leave { display: none; }
 #s-wolfpack[data-st="pack"] .wp-leave { display: block; }
+
+/* Zweites Eingabefeld direkt darunter (Notfallkontakt-Nummer) */
+.wp-input.wp-gap { margin-top: 8px; }

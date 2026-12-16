@@ -512,6 +512,96 @@ Praxis: Beitreten braucht einmal Netz → ggf. am Vorabend gründen, Code per Wh
 
 ---
 
+## 14. SOS — Feature-Design (Brainstorming Dez 2026)
+
+**Stand v23-50:** SOS-Knopf `#sos-btn` (Figma 76:11) öffnet den SOS-Screen
+`#s-sos` (Figma 77:12) — Overlay über dem aktuellen Screen, Code in `js/sos.js`
++ `css/sos.css`. Auswahl (weiß/rot), Ausgrauen ohne Kontakt/Rudel, „All",
+Position live unter dem Titel, fertiger Nachrichtentext (`sosMessage()`).
+Notfallkontakt wird **vorerst im Wolfpack-Profil** eingetragen (Name+Farbe+
+Kontakt), bis der eigene Profil-Screen in Figma steht.
+**send ist bewusst TOT** (`SOS_SEND_LIVE = false`, Leif-Vorgabe): zeigt nur
+„Test version – nothing was sent." und loggt Auswahl + Text mit `[sos]`.
+Erst auf `true` stellen, wenn Leif es ausdrücklich freigibt.
+
+### 14.1 Grundsätze
+
+- **Kein Fehlauslösen:** Tipp auf SOS öffnet nur den SOS-Screen. Gesendet wird
+  erst mit dem „send"-Knopf dort. Kein Countdown, kein Lang-Drücken.
+- **Ehrlich bleiben:** Eine Web-App sendet ohne Netz nichts und darf 112 nicht
+  selbst anrufen. SMS und Anruf brauchen je einen Bestätigungs-Tipp von Leif
+  (iOS-Vorgabe). Nur der Rudel-Alarm geht ohne weiteren Tipp raus.
+- **Keine Kosten:** Firebase Spark → keine Push an gesperrte iPhones. Deshalb
+  ist die SMS an den Notfallkontakt der zuverlässigste Weg.
+- Texte **englisch wie im Figma**.
+
+### 14.2 SOS-Screen (Figma 77:12)
+
+Rotes Panel „SOS", Liste „Information" mit vier Kreisen zum Antippen
+(weiß = neutral, rot = ausgewählt), darunter runder „send"-Knopf.
+
+| Zeile | Was beim Senden passiert |
+|---|---|
+| **Emergency Contact** | `sms:`-Link öffnet iPhone-Nachrichten mit fertigem Text, Leif drückt „Senden". Ohne hinterlegten Kontakt ausgegraut → Hinweis aufs Profil |
+| **Wolfpack Team** | Alarm sofort per Firebase an das **ganze** Rudel (keine Einzelauswahl). Ohne aktives Rudel ausgegraut mit Hinweis („no active pack"), sonst z. B. „3 online" |
+| **Officials** | = Notruf 112 per `tel:112` — iPhone fragt vor dem Anruf nach |
+| **All** | wählt alle drei an |
+
+Reihenfolge bei mehreren: Rudel-Alarm sofort → Nachrichten-App öffnen →
+zurück in h.o.u.n.d. → Knopf „112 anrufen".
+
+**Daten, die mitgehen:** Dezimal-Koordinaten, Google-Maps-Link, Höhe,
+Genauigkeit (±m), Uhrzeit, Name. Beispiel-SMS:
+`SOS von Leif · 47.41234, 11.25678 (±8 m, 1240 m ü. NN) · 14:32 · https://maps.google.com/?q=47.41234,11.25678`
+
+### 14.3 Nach „send" (Figma fehlt noch)
+
+- Status, was raus ist (z. B. „Wolfpack ✓").
+- Koordinaten **groß zum Vorlesen** am Telefon + Knopf „112 anrufen".
+- **Wer kommt:** Liste der Mitjäger, die „Navigate" gedrückt haben, mit
+  Entfernung („Max · noch 300 m") — braucht deren Live-Position.
+- Knopf **„I'm ok"** hebt den Rudel-Alarm auf.
+
+### 14.4 Rudel-Alarm bei den Mitjägern (Figma fehlt noch)
+
+- Datenmodell-Idee: `packs/{code}/sos/{uid}` = `{ name, color, lat, lon, alt,
+  acc, startedAt, updatedAt, active }`; Helfer schreiben
+  `packs/{code}/sos/{uid}/helpers/{helperUid}` = `{ name, lat, lon, updatedAt }`.
+  Regeln in `firebase-rules.json` erweitern.
+- Lautes Piepen + roter Vollbild-Alarm: „Leif · SOS · 420 m", Knopf „Navigate".
+- „Navigate" → AR + Karte wie Home-Nav, SOS als **roter pulsierender Pin**
+  mit Genauigkeits-Kreis. **Ankunfts-Piepen an** (anders als bei Wild).
+- Position des SOS-Senders wird ~alle 15 s aktualisiert, Pin wandert mit.
+  Bei Funkloch bleibt der letzte Pin stehen mit „vor X Min." — Navigation
+  selbst läuft offline weiter (GPS + Kompass lokal).
+- Grenze: Mitjäger müssen h.o.u.n.d. offen haben. Sender braucht einmal Netz
+  (Firebase puffert und sendet nach).
+
+### 14.5 Profil-Screen (Figma fehlt noch)
+
+- Neuer Screen „Profile": Name + Farbe (heute im Wolfpack,
+  `hound.wolfpackProfile`) + **ein** Notfallkontakt (Name + Nummer).
+  Wolfpack und SOS nutzen ihn gemeinsam. Zugang aus dem Menü — Ort klären.
+- Nur lokal in `localStorage` (kein Server). Geht bei „Website-Daten löschen"
+  verloren — gleiche Grenze wie Kompass-Offset (7.4).
+- iOS-Safari hat keine Kontakt-Auswahl (Contact Picker API) → Nummer eintippen.
+
+### 14.6 Bau-Reihenfolge (je ein Schritt, im Revier testen)
+
+1. SOS-Screen nach Figma 77:12 mit Position + „Officials" (`tel:112`)
+2. Profil-Screen mit Notfallkontakt + „Emergency Contact" (SMS)
+3. Rudel-Alarm senden + Empfang (Vollbild-Alarm)
+4. „Navigate" zum SOS-Pin in AR + Karte
+5. „Wer kommt" mit Entfernung + „I'm ok"
+
+### 14.7 Offen
+
+- Figma-Screens: Profil, Screen nach „send", Alarm bei den Mitjägern.
+- Wo im Menü sitzt der Zugang zum Profil?
+- Dauer-Piepen beim Empfänger bis Bestätigung oder nur einmal?
+
+---
+
 ## 11. Zugehörige Dokumente
 
 - `hound_projektdoku.docx` — die alte, ausführliche Projektdoku (April 2026).

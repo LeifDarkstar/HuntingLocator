@@ -128,11 +128,11 @@ function refreshGPS() {
     // (alte Screens erben "mono" ohnehin von .cam-gps / .gps-pill).
     if (t) t.textContent = txt;
   }
-  ['gpsD0b', 'gpsD0c', 'gpsD4', 'gpsDList', 'gpsDTrack', 'gpsDWp', 'gpsDCal', 'gpsDCalM'].forEach(id => {
+  ['gpsD0b', 'gpsD0c', 'gpsD4', 'gpsDList', 'gpsDTrack', 'gpsDWp', 'gpsDSos', 'gpsDCal', 'gpsDCalM'].forEach(id => {
     const d = document.getElementById(id);
     if (d) d.className = 'gps-dot ' + cls;
   });
-  ['gpsT0b', 'gpsT0c', 'gpsT4', 'gpsTList', 'gpsTTrack', 'gpsTWp', 'gpsTCal', 'gpsTCalM'].forEach(id => {
+  ['gpsT0b', 'gpsT0c', 'gpsT4', 'gpsTList', 'gpsTTrack', 'gpsTWp', 'gpsTSos', 'gpsTCal', 'gpsTCalM'].forEach(id => {
     const t = document.getElementById(id);
     if (t) t.textContent = txt;
   });

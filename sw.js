@@ -4,7 +4,7 @@
    Beim Update: Version unten hochzählen (vX.Y).
    ══════════════════════════════════════════ */
 
-const VERSION = 'hound-v23-49';   // ⬅ bei jedem Release inkrementieren
+const VERSION = 'hound-v23-50';   // ⬅ bei jedem Release inkrementieren
 
 const APP_SHELL = [
   './',
@@ -19,6 +19,7 @@ const APP_SHELL = [
   'css/cam.css',
   'css/track.css',
   'css/wolfpack.css',
+  'css/sos.css',
 
   // JS
   'js/state.js',
@@ -33,6 +34,7 @@ const APP_SHELL = [
   'js/home.js',
   'js/track.js',
   'js/wolfpack.js',
+  'js/sos.js',
   'js/calibration.js',
   'js/splash.js',
   'js/app.js',

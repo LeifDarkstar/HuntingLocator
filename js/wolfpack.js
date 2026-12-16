@@ -47,6 +47,7 @@ let _wpMembersRef  = null;
 let _wpMetaRef     = null;
 let _wpConnRef     = null;
 let _wpPickedColor = null;
+let _wpOnline      = 0;      // wie viele ANDERE gerade online sind (für SOS)
 
 // ══════════════════════════════════════════
 //  Firebase nachladen + anonym anmelden
@@ -90,16 +91,23 @@ function wpSaveProfile() {
   if (!name) { toast('Bitte einen Namen eingeben.', true); return; }
   const color = _wpPickedColor || WP_COLORS[0];
   saveValue('wolfpackProfile', { name, color });
+  // Notfallkontakt für SOS (nur auf dem Handy, CLAUDE.md Abschnitt 14)
+  sosSaveContact(document.getElementById('wpSosName').value,
+                 document.getElementById('wpSosPhone').value);
   // Steckt man schon in einem Rudel, Namen/Farbe dort mitziehen
   if (_wpCode && _wpUid) {
     firebase.database().ref(`packs/${_wpCode}/members/${_wpUid}`).update({ name, color }).catch(() => {});
   }
   renderWolfpack();
+  sosAfterProfileSave();
 }
 
 function wpEditProfile() {
   const p = wpGetProfile();
   document.getElementById('wpNameInput').value = p ? p.name : '';
+  const c = sosGetContact();
+  document.getElementById('wpSosName').value  = c ? c.name  : '';
+  document.getElementById('wpSosPhone').value = c ? c.phone : '';
   _wpPickedColor = p ? p.color : WP_COLORS[0];
   _wpRenderSwatches();
   _wpSetState('profile');
@@ -293,6 +301,10 @@ async function wpLeavePack() {
   renderWolfpack();
 }
 
+function wpOnlineOthers() {
+  return _wpCode ? _wpOnline : 0;
+}
+
 function _wpDetach() {
   if (_wpMembersRef) _wpMembersRef.off();
   if (_wpMetaRef)    _wpMetaRef.off();
@@ -343,5 +355,6 @@ function _wpRenderMembers(members) {
     row.append(dot, name, st);
     body.appendChild(row);
   });
+  _wpOnline = list.filter(m => m.online && m.uid !== _wpUid).length;
   document.getElementById('wpCount').textContent = list.length + (list.length === 1 ? ' hunter' : ' hunters');
 }

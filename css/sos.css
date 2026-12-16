@@ -1,0 +1,141 @@
+/* ══════════════════════════════════════════
+   sos.css — SOS-Screen (Figma 77:12)
+   Liegt als Overlay ueber dem aktuellen Screen (zurueck = Overlay zu,
+   der Screen darunter bleibt wie er war). Geometrie aus dem
+   Figma-Rahmen 390x844, Werte in % wie bei den anderen Screens.
+   ══════════════════════════════════════════ */
+
+#s-sos {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 85;               /* ueber allen Screens, unter Debug-HUD (90) */
+  overflow: hidden;
+  background: #0f1305;
+}
+#s-sos.on { display: block; }
+/* Solange der SOS-Screen offen ist, kein zweiter SOS-Knopf oben */
+#s-sos.on ~ #sos-btn { display: none; }
+
+/* Rotes Panel (Figma 77:15: 14/128, 361x549) */
+.sos-panel {
+  position: absolute;
+  left: 3.59%;
+  top: 15.17%;
+  width: 92.56%;
+  height: 65.05%;
+  z-index: 1;
+  background: rgba(225, 25, 25, 0.549);
+}
+
+/* Aktuelle Position unter dem Titel — zum Vorlesen am Telefon.
+   (Nicht im Figma, Platz zwischen "SOS" und "Information".) */
+.sos-pos {
+  position: absolute;
+  left: 7.95%;
+  top: 21.8%;
+  z-index: 6;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 15px;
+  color: #fff;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Liste (Figma 77:16 Kopf + 77:32 Koerper: 24/219, 342 breit) */
+.sos-box {
+  position: absolute;
+  left: 6.15%;
+  top: 25.95%;
+  width: 87.69%;
+  z-index: 3;
+}
+.sos-head {
+  height: 47px;
+  padding-left: 7px;
+  border-radius: 5.262px 5.262px 0 0;
+  background: rgba(36, 10, 7, 0.631);
+  display: flex;
+  align-items: center;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 18.316px;
+  color: #fff;
+}
+.sos-list {
+  height: 312px;
+  background: rgba(25, 36, 7, 0.4);
+}
+
+/* Eine Zeile: weisser Kreis (27px, x 14) + Text (x 62), Trennlinie
+   (Figma Line 2: #192407 / 60 %, 14px Einzug links und rechts). */
+.sos-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 80px;
+  margin: 0 14px;
+  padding: 0;
+  border-bottom: 1px solid rgba(25, 36, 7, 0.6);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sos-row:first-child { height: 72px; }
+.sos-row:last-child  { border-bottom: none; }
+
+.sos-dot {
+  flex: none;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;          /* neutral */
+}
+.sos-row.on .sos-dot { background: #FF0101; }   /* ausgewaehlt */
+
+.sos-name {
+  margin-left: 21px;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 18.316px;
+  color: #fff;
+}
+.sos-row.all .sos-name { font-weight: 700; }
+
+/* Kleiner Hinweis rechts (Kontaktname, "3 online", "no active pack") */
+.sos-hint {
+  margin-left: auto;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: right;
+}
+
+/* Nicht verfuegbar (kein Kontakt / kein Rudel) — ausgegraut */
+.sos-row.off .sos-dot,
+.sos-row.off .sos-name { opacity: 0.4; }
+
+/* Runder send-Knopf (Figma 77:60: 123/595, 156x156) */
+.sos-send {
+  position: absolute;
+  left: 31.54%;
+  top: 70.5%;
+  z-index: 6;
+  width: 156px;
+  height: 156px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sos-send svg { position: absolute; inset: 0; display: block; }
+.sos-send span {
+  position: relative;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  font-size: 36px;
+  color: #fff;
+}
+.sos-send:active { filter: brightness(0.85); }
