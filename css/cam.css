@@ -554,7 +554,12 @@
    goldener Ring aussen (r40.5, 1px), mittig bei ~82,6% von oben. KEIN Glühen. */
 #btn-central-nav {
   position: absolute;
-  top: 47.04%;                 /* Figma 3:74: Mitte bei 397/844 (zwischen den Karten) */
+  /* Sitzt im .hm-grid (das ist position:absolute, also der Bezugsrahmen).
+     Beide Karten-Reihen haben dieselbe aspect-ratio -> die Mitte des Rasters
+     ist exakt der Schnittpunkt der beiden Luecken. Vorher stand hier eine
+     feste Viewport-Prozentzahl aus dem Figma-Rahmen (47.04 %), die nur bei
+     390x844 gepasst hat und auf echten Geraeten zu hoch lag. */
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 20;

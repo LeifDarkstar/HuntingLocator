@@ -52,7 +52,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-50</div>
+  <div class="splash-version" id="splashVersion">v23-51</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -95,12 +95,14 @@
       <div class="hm-desc">Hunt together, share targets,<br>and plan your strategy.</div>
       <img class="hm-pin" src="assets/pins/wolf.png" alt="">
     </button>
-  </div>
 
-  <!-- Zentraler Navigations-Button (goGlobalNav) mit Anzahl markierter Ziele -->
-  <button id="btn-central-nav" onclick="goGlobalNav()">
-    <span class="nav-btn-count" id="navBtnCount">–</span>
-  </button>
+    <!-- Zentraler Navigations-Button (goGlobalNav) mit Anzahl markierter Ziele.
+         Liegt IM Raster (absolut, also kein Raster-Feld): beide Reihen sind
+         gleich hoch, darum ist die Rastermitte exakt das Kreuz der Luecken. -->
+    <button id="btn-central-nav" onclick="goGlobalNav()">
+      <span class="nav-btn-count" id="navBtnCount">–</span>
+    </button>
+  </div>
 </div>
 
 <!-- ══ ZIEL-LISTE (zentrales Zielsuchmenü) ══ -->
