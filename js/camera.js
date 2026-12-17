@@ -49,6 +49,58 @@ function detachCam(id) {
   if (v) { v.pause(); v.srcObject = null; }
 }
 
+/* ══════════════════════════════════════════
+   Kamerabild nach dem Ein-/Ausblenden wieder geraderuecken.
+
+   Problem (Leif, Dez 2026): AR -> Karte -> AR, danach lief das Kamerabild
+   nur noch klein und mittig statt bildschirmfuellend. In Desktop-Browsern
+   nicht reproduzierbar — iOS Safari verliert beim Wiedereinblenden eines
+   Videos mit Live-Kamerastrom gelegentlich das Layout und rendert es in
+   seiner natuerlichen Groesse.
+
+   Vorgehen in zwei Stufen:
+   1. Alle Inline-Groessenangaben ENTFERNEN (nicht ueberschreiben — ein
+      stehengebliebenes max-width haette sonst weiter gewonnen), dann einen
+      Reflow erzwingen. Damit greift wieder `.cam-scr video` aus cam.css.
+   2. Einen Frame spaeter nachmessen. Fuellt das Bild den Rahmen immer noch
+      nicht, Groesse hart setzen UND den Kamerastrom neu anhaengen (das baut
+      die Medienebene komplett neu auf).
+
+   `transform` wird bewusst NICHT angefasst — darauf sitzt der Pinch-Zoom.
+   ══════════════════════════════════════════ */
+function fixCamLayout(id) {
+  const v = document.getElementById(id);
+  if (!v) return;
+
+  ['width', 'height', 'max-width', 'max-height', 'min-width', 'min-height',
+   'object-fit', 'inset', 'left', 'top', 'right', 'bottom', 'margin']
+    .forEach(p => v.style.removeProperty(p));
+  void v.offsetHeight;                      // Reflow erzwingen
+  if (v.paused) v.play().catch(() => {});
+
+  setTimeout(() => {
+    const p = v.parentElement;
+    if (!p) return;
+    // offsetWidth/clientWidth statt getBoundingClientRect: die Rect-Werte sind
+    // TRANSFORMIERT — bei aktivem Pinch-Zoom saehe das Bild sonst immer
+    // "falsch" aus und wir wuerden den Strom grundlos neu anhaengen.
+    const pw = p.clientWidth,  ph = p.clientHeight;
+    const vw = v.offsetWidth,  vh = v.offsetHeight;
+    if (!pw || !ph) return;                   // Screen gerade ausgeblendet
+    if (Math.abs(vw - pw) <= 2 && Math.abs(vh - ph) <= 2) return;
+
+    console.log('[cam] ' + id + ' sitzt falsch (' + vw + 'x' + vh +
+      ' statt ' + pw + 'x' + ph + ') -> hart setzen + Strom neu');
+    v.style.position  = 'absolute';
+    v.style.left      = '0';
+    v.style.top       = '0';
+    v.style.width     = '100%';
+    v.style.height    = '100%';
+    v.style.objectFit = 'cover';
+    attachCam(id);
+  }, 250);
+}
+
 // ── PINCH ZOOM (nur auf Mark-Screen aktiv) ──
 function initPinch(videoId) {
   const el = document.getElementById('s-mark');

@@ -165,6 +165,7 @@ function goHomeBack() {
   if (mapDiv) mapDiv.style.display = 'none';
   const vid = document.getElementById('vid-home-nav');
   if (vid) vid.style.opacity = '1';
+  if (typeof fixCamLayout === 'function') fixCamLayout('vid-home-nav');
   const btn = document.getElementById('btnToggleMap');
   if (btn) btn.classList.remove('active');
 

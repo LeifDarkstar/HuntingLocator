@@ -107,6 +107,7 @@ function goMainMenu() {
   if (mapDiv) mapDiv.style.display = 'none';
   const vid = document.getElementById('vid-home-nav');
   if (vid) vid.style.opacity = '1';
+  if (typeof fixCamLayout === 'function') fixCamLayout('vid-home-nav');
   const btn = document.getElementById('btnToggleMap');
   if (btn) btn.classList.remove('active');
 
@@ -202,6 +203,7 @@ async function navToTarget(type) {
   if (mapDiv2) mapDiv2.style.display = 'none';
   const vid2 = document.getElementById('vid-home-nav');
   if (vid2) vid2.style.opacity = '1';
+  if (typeof fixCamLayout === 'function') fixCamLayout('vid-home-nav');
   const btnMap = document.getElementById('btnToggleMap');
   if (btnMap) btnMap.classList.remove('active');
 

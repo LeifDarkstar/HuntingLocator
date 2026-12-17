@@ -38,6 +38,8 @@ function toggleHomeMap() {
   } else {
     mapDiv.style.display = 'none';
     camVid.style.opacity = '1';
+    // iOS: Kamerabild sitzt nach dem Wiedereinblenden sonst manchmal klein+mittig
+    if (typeof fixCamLayout === 'function') fixCamLayout('vid-home-nav');
     // WICHTIG: NICHT auf display:'' setzen (das machte vorher ALLE Pins sichtbar
     // → Overlay über den ganzen Screen, Bug 2). Stattdessen alles ausblenden;
     // der Render-Loop (renderHomeAR) blendet nur das gewählte Ziel wieder ein.
