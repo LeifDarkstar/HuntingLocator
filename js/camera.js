@@ -98,9 +98,24 @@ function fixCamLayout(id) {
 
   const p = v.parentElement;
   if (!p || !p.clientWidth || !p.clientHeight) return;   // Screen ausgeblendet → nichts anhaengen
-  console.log('[cam] ' + id + ' neu anhaengen (Layout-Reset)');
+  console.log('[cam] ' + id + ' durch neues Element ersetzen + Strom anhaengen');
   _camFixCount++;
+  _replaceVideoEl(id);
   attachCam(id);
+}
+
+// v23-55: Nur den Strom neu anhaengen hat nicht gereicht (Doppeltipp half
+// nicht) — die kaputte Medienebene haengt am ELEMENT. Darum ein komplett
+// neues <video> mit denselben Attributen an dieselbe Stelle setzen.
+function _replaceVideoEl(id) {
+  const old = document.getElementById(id);
+  if (!old || !old.parentNode) return;
+  old.pause();
+  old.srcObject = null;
+  const fresh = old.cloneNode(false);      // id, class, autoplay, playsinline, style …
+  fresh.muted = true;                      // iOS-Autoplay braucht die Eigenschaft
+  old.parentNode.replaceChild(fresh, old);
+  _bindCamResize(fresh, id);
 }
 
 /* ── Kleinbild-Bug, Runde 3 (v23-54) ──
@@ -145,16 +160,18 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', _cam
 // Aufloesungswechsel des Stroms: nur reagieren, wenn sich eine schon bekannte
 // Groesse AENDERT (nicht beim ersten Bild nach dem Anhaengen)
 const _camLastDims = {};
+function _bindCamResize(v, id) {
+  v.addEventListener('resize', () => {
+    const dims = v.videoWidth + 'x' + v.videoHeight;
+    const prev = _camLastDims[id];
+    _camLastDims[id] = dims;
+    if (prev && prev !== dims && v.videoWidth) _camAutoFix('Strom ' + prev + '→' + dims);
+  });
+}
 document.addEventListener('DOMContentLoaded', () => {
   CAM_VIDEO_IDS.forEach(id => {
     const v = document.getElementById(id);
-    if (!v) return;
-    v.addEventListener('resize', () => {
-      const dims = v.videoWidth + 'x' + v.videoHeight;
-      const prev = _camLastDims[id];
-      _camLastDims[id] = dims;
-      if (prev && prev !== dims && v.videoWidth) _camAutoFix('Strom ' + prev + '→' + dims);
-    });
+    if (v) _bindCamResize(v, id);
   });
 });
 
@@ -229,6 +246,14 @@ function initPinch(videoId) {
    zwischen Schwarz (heller Grund) und Weiß (dunkler Grund) um.
    Hysterese (125/155) verhindert Flackern an der Schwelle.
    ══════════════════════════════════════════ */
+// v23-55: VORERST AUS. Verdacht: das regelmaessige drawImage() aus dem
+// Kamera-Video bringt iOS dazu, das Bild nur noch in Originalpixeln (klein,
+// mittig) zu malen — Diagnose v23-54: Element 428x781 korrekt, Strom
+// 720x1280, gemalt ~240x427 = 720/3 Geraete-Pixel. Der Bug tauchte auf,
+// nachdem Auto-Kontrast in v23-47 auf alle Kamera-Screens kam.
+// Solange aus: GPS-Schrift fest weiss mit Schatten (.on-dark).
+const AUTO_CONTRAST_ENABLED = false;
+
 let _acTimer    = null;
 let _acCanvas   = null;
 let _acIsDark   = null;
@@ -236,9 +261,12 @@ let _acSelector = null;
 
 function startAutoContrast(videoId, selector) {
   stopAutoContrast();
-  const video = document.getElementById(videoId);
-  if (!video) return;
   _acSelector = selector;
+  if (!AUTO_CONTRAST_ENABLED) {
+    document.querySelectorAll(selector).forEach(el => el.classList.add('on-dark'));
+    return;
+  }
+  if (!document.getElementById(videoId)) return;
 
   if (!_acCanvas) {
     _acCanvas = document.createElement('canvas');
@@ -249,7 +277,9 @@ function startAutoContrast(videoId, selector) {
   if (!ctx) return;
 
   _acTimer = setInterval(() => {
-    if (!video.videoWidth || video.readyState < 2) return;
+    // jedes Mal frisch holen — das Element kann beim Neuaufbau ersetzt werden
+    const video = document.getElementById(videoId);
+    if (!video || !video.videoWidth || video.readyState < 2) return;
     const vw = video.videoWidth, vh = video.videoHeight;
 
     // Ausschnitt oben rechts — dort sitzt die GPS-Anzeige.
