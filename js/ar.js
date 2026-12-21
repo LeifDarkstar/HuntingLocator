@@ -13,7 +13,7 @@
 let _tiltEMA = null;
 
 // App-Version fürs Debug-HUD. WICHTIG: zusammen mit sw.js VERSION hochzählen!
-const AR_HUD_VERSION = 'v23-55';
+const AR_HUD_VERSION = 'v23-56';
 
 // ── AR: Mark-Nav (Anschuss) ────────────────
 function renderAR() {
@@ -313,6 +313,7 @@ function renderHomeAR() {
     { type: 'hochsitz', dotId: 'ar-hochsitz', edgeId: 'edge-hochsitz', labelId: 'labelHochsitz' },
     { type: 'auto',     dotId: 'ar-auto',     edgeId: 'edge-auto',     labelId: 'labelAuto' },
     { type: 'anschuss', dotId: 'ar-anschuss', edgeId: 'edge-anschuss', labelId: 'labelAnschuss' },
+    { type: 'pack',     dotId: 'ar-pack',     edgeId: 'edge-pack',     labelId: 'labelPack' },
   ];
 
   // Tracker für globale Ankunfts-Logik (Alarm auch ohne explizit angetipptes Ziel)
@@ -333,8 +334,14 @@ function renderHomeAR() {
       return;
     }
 
-    const t = getFirstByType(type);
-    if (!t || !dot || !edge) return;
+    const t = getNavTarget(type);
+    if (!t || !dot || !edge) {
+      // Rudel-Ziel kann jederzeit verschwinden (Mitjäger löscht es) → Pin weg
+      if (dot)  dot.style.display  = 'none';
+      if (edge) edge.style.display = 'none';
+      if (circ) circ.style.display = 'none';
+      return;
+    }
 
     const dist    = haversine(S.lat, S.lon, t.lat, t.lon);
     const bearing = calcBearing(S.lat, S.lon, t.lat, t.lon);
@@ -356,7 +363,7 @@ function renderHomeAR() {
     const lbl = document.getElementById(labelId);
     const labelNames = { hochsitz: 'High seat', auto: 'Car', anschuss: 'Shot site' };
     if (lbl) {
-      const name = labelNames[type] || type;
+      const name = (type === 'pack') ? 'Shot site · ' + t.ownerName : (labelNames[type] || type);
       // KEINE Meterzahl mehr: bei weiten Bergschüssen ist sie unzuverlässig
       // (Kompass ±10° = ±57 m auf 330 m, dazu Steilhang) und täuscht Präzision
       // vor. Die Richtung (Pin + Größe) führt zum Ziel; im Suchradius sagt die

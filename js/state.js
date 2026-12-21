@@ -67,6 +67,18 @@ function getActiveAnschuss()     { return getLatestByType('anschuss'); }
 function targetCount()           { return TARGETS.length; }
 function hasTargets()            { return TARGETS.length > 0; }
 
+// Ziele inkl. der geteilten Rudel-Ziele (Wolfpack) — für Nav-Button + Zielliste
+function navTargetTotal() {
+  return TARGETS.length + (typeof wpTargetCount === 'function' ? wpTargetCount() : 0);
+}
+
+// Ziel, zu dem der Home-Nav gerade führt. 'pack' = gewähltes Ziel eines
+// Mitjägers (lebt nicht in TARGETS, sondern kommt live aus wolfpack.js).
+function getNavTarget(type) {
+  if (type === 'pack') return (typeof wpNavTarget === 'function') ? wpNavTarget() : null;
+  return getFirstByType(type);
+}
+
 function getTypesPresent() {
   const set = new Set();
   TARGETS.forEach(t => set.add(t.type));
@@ -141,6 +153,7 @@ function _afterTargetChange() {
   if (typeof updateAllMapMarkers === 'function') updateAllMapMarkers();
   if (typeof updateNavButton    === 'function') updateNavButton();
   if (typeof refreshHomeMenu    === 'function') refreshHomeMenu();
+  if (typeof wpSyncMyTarget     === 'function') wpSyncMyTarget();
 }
 
 // ── Targets aus localStorage wiederherstellen ──

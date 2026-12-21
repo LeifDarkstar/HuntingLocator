@@ -22,9 +22,9 @@ function toggleHomeMap() {
   const btn    = document.getElementById('btnToggleMap');
 
   // Alle AR-Overlays (Pins, Edge-Pfeile, Suchkreise) zentral verwalten.
-  const arEls = ['ar-hochsitz', 'ar-auto', 'ar-anschuss',
-                 'edge-hochsitz', 'edge-auto', 'edge-anschuss',
-                 'ar-circle-hochsitz', 'ar-circle-auto', 'ar-circle-anschuss'];
+  const arEls = ['ar-hochsitz', 'ar-auto', 'ar-anschuss', 'ar-pack',
+                 'edge-hochsitz', 'edge-auto', 'edge-anschuss', 'edge-pack',
+                 'ar-circle-hochsitz', 'ar-circle-auto', 'ar-circle-anschuss', 'ar-circle-pack'];
 
   if (_homeMapActive) {
     mapDiv.style.display = 'block';
@@ -105,6 +105,9 @@ function initHomeMap() {
   ['hochsitz', 'auto'].forEach(type => {
     if (HOME_TARGETS[type]) points.push([HOME_TARGETS[type].lat, HOME_TARGETS[type].lon]);
   });
+  // Gewähltes Ziel (z. B. Anschuss eines Mitjägers) immer mit ins Bild nehmen
+  const navT = _homeTarget ? getNavTarget(_homeTarget) : null;
+  if (navT) points.push([navT.lat, navT.lon]);
   if (points.length > 1) {
     _homeMap.fitBounds(L.latLngBounds(points), { padding: [60, 60] });
   }
@@ -124,9 +127,11 @@ function updateHomeMapMarkers() {
     { type: 'hochsitz', iconSrc: HOCHSITZ_ICON, label: 'High seat' },
     { type: 'auto',     iconSrc: AUTO_ICON,     label: 'Car' },
     { type: 'anschuss', iconSrc: ANSCHUSS_ICON, label: 'Shot site' },
+    { type: 'pack',     iconSrc: ANSCHUSS_ICON, label: 'Shot site' },   // Ziel eines Mitjägers
   ];
   allTypes.forEach(({ type, iconSrc, label }) => {
-    const t = GLOBAL_TARGETS[type];
+    const t = getNavTarget(type);
+    if (t && type === 'pack') label = 'Shot site · ' + _mapEsc(t.ownerName);
     // Nur das aktiv gewählte Ziel auf der Karte zeigen (siehe Ziel-Liste).
     if (_homeTarget && type !== _homeTarget) {
       if (_homeMapMarkers[type]) {
@@ -257,6 +262,12 @@ function createMapPinIcon(iconSrc, label) {
     iconSize:   [60, 80],
     iconAnchor: [30, 60],   // Pin-Spitze auf die echte lat/lon-Position
   });
+}
+
+// Fremde Namen (Wolfpack) landen im Pin-HTML → vorher entschärfen
+function _mapEsc(str) {
+  return String(str == null ? '' : str).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
 function updateHomeMapPlayer() {

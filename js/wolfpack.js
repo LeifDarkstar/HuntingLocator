@@ -15,8 +15,13 @@
    Datenstruktur:
      packs/{code}/meta              { owner, createdAt, expiresAt }
      packs/{code}/members/{uid}     { name, color, joinedAt, online }
+     packs/{code}/targets/{uid}     { type, lat, lon, alt, snapDist, shooterAcc,
+                                      name, color, createdAt }
+       → je Jäger EIN geteiltes Ziel: sein aktueller Anschuss (Schritt 2).
+         Markiert er neu, wird es ersetzt; löscht er ihn, verschwindet es
+         bei allen. Erscheint bei den anderen in der Zielliste.
 
-   NOCH NICHT in diesem Schritt: Positionen, geteilte Ziele, QR-Code.
+   NOCH NICHT: Live-Positionen der Jäger, Ziel-Typ "Wild", QR-Code.
    ══════════════════════════════════════════ */
 
 // Öffentliche Projekt-Konfiguration (kein Geheimnis — der Schutz der Daten
@@ -48,6 +53,12 @@ let _wpMetaRef     = null;
 let _wpConnRef     = null;
 let _wpPickedColor = null;
 let _wpOnline      = 0;      // wie viele ANDERE gerade online sind (für SOS)
+let _wpTargetsRef  = null;
+let _wpTargets     = {};     // uid → Ziel eines ANDEREN Jägers (eigenes nie)
+let _wpNavUid      = null;   // zu wessen Ziel der Home-Nav gerade führt
+let _wpPackStart   = 0;      // meta.createdAt — nur Anschüsse ab Jagdbeginn teilen
+let _wpLastSent;             // id des zuletzt geteilten Anschusses (null = keiner)
+let _wpEntering    = false;
 
 // ══════════════════════════════════════════
 //  Firebase nachladen + anonym anmelden
@@ -139,7 +150,12 @@ function openWolfpack() {
   document.getElementById('s-wolfpack').classList.add('on');
   renderWolfpack();
 
-  // Gespeichertes Rudel (App war zu) → automatisch wieder rein
+  wpResume();
+}
+
+// Gespeichertes Rudel (App war zu) → still wieder rein. Läuft auch beim
+// App-Start (app.js), damit geteilte Ziele ohne Umweg über die Rubrik kommen.
+function wpResume() {
   const saved = loadValue('wolfpackCode', null);
   if (saved && !_wpCode && wpGetProfile()) _wpEnter(saved, false);
 }
@@ -223,6 +239,8 @@ async function wpJoinPack() {
 // loud=false → stiller Wiedereintritt nach App-Neustart (keine Fehler-Toasts).
 async function _wpEnter(code, loud) {
   const p = wpGetProfile();
+  if (_wpEntering || _wpCode === code) return;
+  _wpEntering = true;
   try {
     await wpEnsureFirebase();
     const db = firebase.database();
@@ -245,6 +263,8 @@ async function _wpEnter(code, loud) {
 
     _wpCode  = code;
     _wpOwner = meta.owner === _wpUid;
+    _wpPackStart = meta.createdAt || 0;
+    _wpLastSent  = undefined;   // Server-Stand unbekannt → beim Sync klären
     saveValue('wolfpackCode', code);
     console.log('[wolfpack] im Rudel', code, _wpOwner ? '(Gründer)' : '');
 
@@ -273,10 +293,20 @@ async function _wpEnter(code, loud) {
       }
     });
 
+    // Geteilte Ziele der anderen live empfangen
+    let first = true;
+    _wpTargetsRef = db.ref(`packs/${code}/targets`);
+    _wpTargetsRef.on('value',
+      s => { _wpOnTargets(s.val() || {}, first); first = false; },
+      e => console.warn('[wolfpack] Ziel-Listener beendet', e));
+
+    wpSyncMyTarget();
     renderWolfpack();
   } catch (e) {
     console.warn('[wolfpack] Beitritt fehlgeschlagen', e);
     if (loud) toast('Keine Verbindung zum Server – Netz prüfen.', true);
+  } finally {
+    _wpEntering = false;
   }
 }
 
@@ -294,6 +324,7 @@ async function wpLeavePack() {
     _wpDetach();
     try {
       await meRef.onDisconnect().cancel();
+      await db.ref(`packs/${code}/targets/${_wpUid}`).remove();   // mein Ziel mitnehmen
       await meRef.remove();
     } catch (e) { console.warn('[wolfpack] Austritt fehlgeschlagen', e); }
   }
@@ -309,7 +340,10 @@ function _wpDetach() {
   if (_wpMembersRef) _wpMembersRef.off();
   if (_wpMetaRef)    _wpMetaRef.off();
   if (_wpConnRef)    _wpConnRef.off();
-  _wpMembersRef = _wpMetaRef = _wpConnRef = null;
+  if (_wpTargetsRef) _wpTargetsRef.off();
+  _wpMembersRef = _wpMetaRef = _wpConnRef = _wpTargetsRef = null;
+  _wpTargets = {};
+  _wpAfterTargetsChange();
 }
 
 function _wpForget() {
@@ -358,3 +392,84 @@ function _wpRenderMembers(members) {
   _wpOnline = list.filter(m => m.online && m.uid !== _wpUid).length;
   document.getElementById('wpCount').textContent = list.length + (list.length === 1 ? ' hunter' : ' hunters');
 }
+
+// ══════════════════════════════════════════
+//  Geteilte Ziele (Schritt 2)
+// ══════════════════════════════════════════
+
+// Eigenen Anschuss ins Rudel spiegeln. Wird nach JEDER Ziel-Änderung
+// aufgerufen (state.js → _afterTargetChange) und beim Betreten des Rudels.
+function wpSyncMyTarget() {
+  if (!_wpCode || !_wpUid || typeof firebase === 'undefined') return;
+  const ref = firebase.database().ref(`packs/${_wpCode}/targets/${_wpUid}`);
+  const a = getActiveAnschuss();
+  // Nur Anschüsse dieser Jagd teilen — nicht den von letzter Woche
+  const share = a && (a.createdAt || 0) >= _wpPackStart ? a : null;
+
+  if (share) {
+    if (_wpLastSent === share.id) return;
+    const p = wpGetProfile() || {};
+    const m = share.meta || {};
+    _wpLastSent = share.id;
+    ref.set({
+      type:       'anschuss',
+      lat:        share.lat,
+      lon:        share.lon,
+      alt:        typeof share.alt === 'number' ? share.alt : 0,
+      snapDist:   typeof m.snapDist === 'number' ? m.snapDist : 0,
+      shooterAcc: typeof m.shooterAcc === 'number' ? m.shooterAcc : 0,
+      name:       p.name || '?',
+      color:      p.color || '#fff',
+      createdAt:  share.createdAt || Date.now(),
+    }).catch(e => { console.warn('[wolfpack] Ziel teilen fehlgeschlagen', e); _wpLastSent = undefined; });
+  } else if (_wpLastSent !== null) {
+    _wpLastSent = null;
+    ref.remove().catch(() => {});
+  }
+}
+
+function _wpOnTargets(raw, initial) {
+  const next = {};
+  Object.keys(raw).forEach(uid => {
+    if (uid === _wpUid) return;               // eigenes Ziel steht schon in TARGETS
+    const r = raw[uid];
+    if (!r || typeof r.lat !== 'number' || typeof r.lon !== 'number') return;
+    next[uid] = {
+      uid:       uid,
+      type:      'anschuss',
+      lat:       r.lat,
+      lon:       r.lon,
+      alt:       typeof r.alt === 'number' ? r.alt : 0,
+      ownerName: String(r.name || '?'),
+      name:      String(r.name || '?'),
+      color:     r.color || '#fff',
+      createdAt: r.createdAt || 0,
+      // snapTilt fehlt bewusst: der Winkel des ANDEREN Schützen passt nicht
+      // zu meinem Standort → Pin sitzt auf Horizonthöhe.
+      meta:      { snapDist: r.snapDist || 0, shooterAcc: r.shooterAcc || 0 },
+    };
+    // Neues oder neu markiertes Ziel → kurz Bescheid geben
+    const old = _wpTargets[uid];
+    if (!initial && (!old || old.createdAt !== next[uid].createdAt)) {
+      toast(next[uid].name + ' hat einen Anschuss markiert');
+      if (navigator.vibrate) navigator.vibrate(200);
+    }
+  });
+  _wpTargets = next;
+  _wpAfterTargetsChange();
+}
+
+function _wpAfterTargetsChange() {
+  if (typeof updateNavButton === 'function') updateNavButton();
+  const tl = document.getElementById('s-target-list');
+  if (tl && tl.classList.contains('on') && typeof renderTargetList === 'function') renderTargetList();
+  if (typeof updateAllMapMarkers === 'function') updateAllMapMarkers();
+}
+
+function wpTargetCount()     { return Object.keys(_wpTargets).length; }
+function wpTargetByUid(uid)  { return _wpTargets[uid] || null; }
+function wpTargetList() {
+  return Object.values(_wpTargets).sort((a, b) => b.createdAt - a.createdAt);
+}
+function wpSetNavTarget(uid) { _wpNavUid = uid; }
+function wpNavTarget()       { return _wpNavUid ? (_wpTargets[_wpNavUid] || null) : null; }

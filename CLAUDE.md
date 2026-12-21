@@ -312,6 +312,13 @@ User hat Backup-Wunsch geäußert. Optionen:
 - **`node --check` für jede geänderte JS-Datei** — defekte Syntax = weiße App
   beim User.
 - **`sw.js` VERSION hochzählen, sonst sieht der User die Änderung nicht.**
+- **Kein `drawImage()` aus dem Kamera-Video auf iOS!** (Dez 2026, v23-55
+  bestätigt) Der Auto-Kontrast der GPS-Schrift las alle 400 ms Pixel aus dem
+  Live-Video → iOS malte das Kamerabild danach nur noch in Originalpixeln
+  (klein, mittig), obwohl das Element korrekt bildschirmfüllend war. Weder
+  Strom neu anhängen noch neues Element half dauerhaft — nur Abschalten.
+  `AUTO_CONTRAST_ENABLED = false` in camera.js, GPS-Schrift auf Kamera-Screens
+  fest weiß mit Schatten. Diagnosezeile `cam …` im Debug-Fenster bleibt.
 
 ---
 
@@ -426,6 +433,19 @@ Kegel:        Öffnungswinkel = arctan(Streuung), min ~10°, max ~60°
 ---
 
 ## 13. Wolfpack — Feature-Design (Brainstorming Dez 2026)
+
+**Stand v23-56 (Dez 2026): Schritt 2 „geteilte Ziele" gebaut** — jeder Jäger
+teilt automatisch SEINEN aktuellen Anschuss nach `packs/{code}/targets/{uid}`
+(nur Anschüsse ab `meta.createdAt`, also dieser Jagd; neu markieren ersetzt,
+löschen entfernt bei allen; `wpSyncMyTarget()` hängt an `_afterTargetChange`).
+Fremde Ziele leben NICHT in `TARGETS`, sondern in `_wpTargets` (wolfpack.js) und
+erscheinen in der Zielliste als „Shot site · Name" (Farbpunkt, kein Löschen).
+Navigation über den Pseudo-Typ `'pack'`: `wpSetNavTarget(uid)` +
+`navToTarget('pack')`; ar.js/map.js lesen Ziele über `getNavTarget(type)`
+(state.js), DOM `#ar-pack/#edge-pack/#labelPack/#ar-circle-pack`. Fremde Pins
+ohne snapTilt → Horizonthöhe. Nav-Zähler = `navTargetTotal()`. Beim App-Start
+verbindet `wpResume()` still ins gespeicherte Rudel. Noch offen: Live-Positionen
+der Jäger auf der Karte, Typ „Wild", QR-Code.
 
 **Stand v23-48 (Dez 2026): Stufe 1 / Schritt 1 gebaut** — js/wolfpack.js +
 css/wolfpack.css, Screen `#s-wolfpack` (data-st profile|lobby|pack): Name+Farbe

@@ -15,6 +15,9 @@ window.addEventListener('load', () => {
   // Nav-Button direkt beim Start initialisieren
   updateNavButton();
 
+  // Wolfpack: war man in einem Rudel, still wieder verbinden (geteilte Ziele)
+  if (typeof wpResume === 'function') wpResume();
+
   // Sensoren starten
   startGPS();
 

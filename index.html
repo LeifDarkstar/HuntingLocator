@@ -52,7 +52,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-55</div>
+  <div class="splash-version" id="splashVersion">v23-56</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -418,6 +418,7 @@
   <div id="ar-circle-hochsitz" class="ar-circle" style="display:none;"></div>
   <div id="ar-circle-auto"     class="ar-circle" style="display:none;"></div>
   <div id="ar-circle-anschuss" class="ar-circle" style="display:none;"></div>
+  <div id="ar-circle-pack"     class="ar-circle" style="display:none;"></div>
 
   <!-- Hochsitz AR pin -->
   <div id="ar-hochsitz" style="display:none;position:absolute;z-index:15;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;" onclick="selectHomeTarget('hochsitz')">
@@ -437,11 +438,20 @@
     <div class="ar-home-label" id="labelAnschuss">Shot site</div>
   </div>
 
+  <!-- Rudel-Ziel AR pin (Ziel eines Mitjägers, Wolfpack) -->
+  <div id="ar-pack" style="display:none;position:absolute;z-index:15;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;" onclick="selectHomeTarget('pack')">
+    <img src="assets/icons/anschuss.png" style="width:70px;height:auto;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.5));animation:pinFloat 2.8s ease-in-out infinite;animation-delay:1.2s;">
+    <div class="ar-home-label" id="labelPack">Shot site</div>
+  </div>
+
   <!-- Edge-Pfeile -->
   <div id="edge-anschuss" style="display:none;position:absolute;z-index:16;pointer-events:none;width:44px;height:44px;">
     <svg viewBox="0 0 44 44" fill="none"><polygon points="22,4 38,40 22,30 6,40" fill="rgba(201,162,39,0.9)" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/></svg>
   </div>
   <div id="edge-hochsitz" style="display:none;position:absolute;z-index:16;pointer-events:none;width:44px;height:44px;">
+    <svg viewBox="0 0 44 44" fill="none"><polygon points="22,4 38,40 22,30 6,40" fill="rgba(201,162,39,0.9)" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  </div>
+  <div id="edge-pack" style="display:none;position:absolute;z-index:16;pointer-events:none;width:44px;height:44px;">
     <svg viewBox="0 0 44 44" fill="none"><polygon points="22,4 38,40 22,30 6,40" fill="rgba(201,162,39,0.9)" stroke="#c9a227" stroke-width="1.5" stroke-linejoin="round"/></svg>
   </div>
   <div id="edge-auto" style="display:none;position:absolute;z-index:16;pointer-events:none;width:44px;height:44px;">

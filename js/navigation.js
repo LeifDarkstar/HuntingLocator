@@ -146,7 +146,7 @@ function updateNavButton() {
   const btn = document.getElementById('btn-central-nav');
   const cnt = document.getElementById('navBtnCount');
   if (!btn) return;
-  const n = targetCount();
+  const n = navTargetTotal();
   if (n > 0) {
     btn.classList.add('visible', 'has-targets');
     if (cnt) cnt.textContent = n;          // nur die Anzahl (Figma)
@@ -160,7 +160,7 @@ function updateNavButton() {
 // Zentraler Nav-Button → zeigt jetzt die Ziel-Übersichtsliste (statt direkt
 // alle Pins gleichzeitig im AR). Von dort wählt der Nutzer EIN Ziel zum Führen.
 function goGlobalNav() {
-  if (!hasTargets()) {
+  if (navTargetTotal() === 0) {
     toast('Noch keine Ziele gespeichert!', true);
     return;
   }
@@ -169,10 +169,11 @@ function goGlobalNav() {
   if (typeof renderTargetList === 'function') renderTargetList();
 }
 
-// Führt zu GENAU EINEM Ziel (type = 'anschuss' | 'hochsitz' | 'auto').
+// Führt zu GENAU EINEM Ziel (type = 'anschuss' | 'hochsitz' | 'auto' | 'pack').
+// 'pack' = Ziel eines Mitjägers; welches, steht in wolfpack.js (wpSetNavTarget).
 // Der Home-Nav-AR-Loop rendert dann nur dieses eine Ziel → kein Overlay-Chaos.
 async function navToTarget(type) {
-  if (!getFirstByType(type)) { toast('Ziel nicht gefunden.', true); return; }
+  if (!getNavTarget(type)) { toast('Ziel nicht gefunden.', true); return; }
   await requestOri();
 
   // Alle anderen Screens sauber ausblenden + Kamera/Loops stoppen
@@ -208,8 +209,8 @@ async function navToTarget(type) {
   if (btnMap) btnMap.classList.remove('active');
 
   // Alle AR-Pins sauber zurücksetzen
-  ['ar-hochsitz', 'ar-auto', 'ar-anschuss',
-   'edge-hochsitz', 'edge-auto', 'edge-anschuss'].forEach(id => {
+  ['ar-hochsitz', 'ar-auto', 'ar-anschuss', 'ar-pack',
+   'edge-hochsitz', 'edge-auto', 'edge-anschuss', 'edge-pack'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.style.display = 'none'; el.style.visibility = ''; el.style.opacity = '1'; }
   });

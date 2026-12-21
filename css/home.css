@@ -455,3 +455,14 @@
 .dbg-btn.dbg-left { left: 24px; }        /* Screens ohne Back-Button */
 .dbg-btn:active   { filter: brightness(0.85); }
 .dbg-btn.active   { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+
+/* Ziel eines Mitjägers (Wolfpack): kleiner Punkt in seiner Farbe vor dem Namen */
+.tl-pack .tl-name::before {
+  content: '';
+  display: inline-block;
+  width: 10px; height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--wp-c, #fff);
+  vertical-align: middle;
+}

@@ -174,7 +174,7 @@ function goHomeBack() {
   S.headingReady = false;
   _homeTarget = null;
   updateNavButton();
-  if (hasTargets()) {
+  if (navTargetTotal() > 0) {
     document.getElementById('s-target-list').classList.add('on');
     renderTargetList();
   } else {
@@ -193,6 +193,10 @@ function targetDistText(t) {
 function updateTargetListDistances() {
   document.querySelectorAll('#targetListBody .tl-dist[data-dist-type]').forEach(el => {
     const t = getFirstByType(el.getAttribute('data-dist-type'));
+    if (t) el.textContent = targetDistText(t);
+  });
+  document.querySelectorAll('#targetListBody .tl-dist[data-dist-pack]').forEach(el => {
+    const t = (typeof wpTargetByUid === 'function') ? wpTargetByUid(el.getAttribute('data-dist-pack')) : null;
     if (t) el.textContent = targetDistText(t);
   });
 }
@@ -236,6 +240,27 @@ function renderTargetList() {
     body.appendChild(item);
   });
 
+  // Ziele der Mitjäger (Wolfpack): ganze Zeile = hinführen, kein Löschen
+  // (gehört dem anderen Jäger). Name nur als Text einsetzen, nie als HTML.
+  const packTargets = (typeof wpTargetList === 'function') ? wpTargetList() : [];
+  packTargets.forEach(pt => {
+    count++;
+    const item = document.createElement('div');
+    item.className = 'tl-row tl-pack';
+    item.innerHTML =
+      '<img class="tl-pin" src="assets/icons/anschuss.png" alt="">' +
+      '<div class="tl-name"></div>' +
+      '<div class="tl-dist" data-dist-pack="' + pt.uid + '">' + targetDistText(pt) + '</div>';
+    const nm = item.querySelector('.tl-name');
+    nm.textContent = 'Shot site · ' + pt.name;
+    nm.style.setProperty('--wp-c', pt.color);
+    item.onclick = () => {
+      wpSetNavTarget(pt.uid);
+      navToTarget('pack');
+    };
+    body.appendChild(item);
+  });
+
   if (empty) empty.style.display = count === 0 ? 'block' : 'none';
 }
 
@@ -254,7 +279,9 @@ function deleteTargetFromList(type) {
 function selectHomeTarget(type) {
   _homeTarget = type;
   const labels = { hochsitz: 'high seat', auto: 'car', anschuss: 'shot site' };
-  document.getElementById('homeNavTitle').textContent = labels[type] || type;
+  const pt = (type === 'pack') ? getNavTarget('pack') : null;
+  document.getElementById('homeNavTitle').textContent =
+    pt ? 'shot site · ' + pt.ownerName : (labels[type] || type);
   // Info-Kärtchen (Entfernung/Kurs/Höhe) in der Bildmitte bewusst AUS —
   // die Entfernung steht bereits am Marker, mehr braucht die Navigation nicht.
   document.getElementById('homeNavStats').style.display = 'none';
