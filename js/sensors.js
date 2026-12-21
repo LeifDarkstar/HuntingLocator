@@ -139,6 +139,7 @@ function refreshGPS() {
 
   updateSavedDistances();
   updateHomeMapPlayer();
+  if (typeof wpOnGps === 'function') wpOnGps();
   if (typeof updateTrackMapPlayer === 'function') updateTrackMapPlayer();
 
   // Ziel-Liste live mit Distanzen versorgen, solange sie sichtbar ist

@@ -19,7 +19,16 @@
           ".read": "auth != null && root.child('packs/' + $code + '/members/' + auth.uid).exists()",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && root.child('packs/' + $code + '/members/' + auth.uid).exists()",
-            ".validate": "newData.hasChildren(['lat', 'lon', 'name', 'color']) && newData.child('lat').isNumber() && newData.child('lon').isNumber() && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('color').isString() && newData.child('color').val().length <= 9"
+            "$type": {
+              ".validate": "($type === 'anschuss' || $type === 'hochsitz' || $type === 'auto') && newData.hasChildren(['lat', 'lon', 'name', 'color']) && newData.child('lat').isNumber() && newData.child('lon').isNumber() && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('color').isString() && newData.child('color').val().length <= 9"
+            }
+          }
+        },
+        "pos": {
+          ".read": "auth != null && root.child('packs/' + $code + '/members/' + auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('packs/' + $code + '/members/' + auth.uid).exists()",
+            ".validate": "newData.hasChildren(['lat', 'lon', 't']) && newData.child('lat').isNumber() && newData.child('lon').isNumber() && newData.child('t').isNumber()"
           }
         }
       }

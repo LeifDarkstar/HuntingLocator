@@ -13,7 +13,7 @@
 let _tiltEMA = null;
 
 // App-Version fürs Debug-HUD. WICHTIG: zusammen mit sw.js VERSION hochzählen!
-const AR_HUD_VERSION = 'v23-56';
+const AR_HUD_VERSION = 'v23-57';
 
 // ── AR: Mark-Nav (Anschuss) ────────────────
 function renderAR() {
@@ -363,7 +363,7 @@ function renderHomeAR() {
     const lbl = document.getElementById(labelId);
     const labelNames = { hochsitz: 'High seat', auto: 'Car', anschuss: 'Shot site' };
     if (lbl) {
-      const name = (type === 'pack') ? 'Shot site · ' + t.ownerName : (labelNames[type] || type);
+      const name = (type === 'pack') ? t.label : (labelNames[type] || type);
       // KEINE Meterzahl mehr: bei weiten Bergschüssen ist sie unzuverlässig
       // (Kompass ±10° = ±57 m auf 330 m, dazu Steilhang) und täuscht Präzision
       // vor. Die Richtung (Pin + Größe) führt zum Ziel; im Suchradius sagt die
@@ -389,6 +389,8 @@ function renderHomeAR() {
     // 200 m → 18 px, 50 m → 30 px, 20 m → 75 px, 15 m → 100 px (clamped 18–100).
     // Im Nahbereich (< 8 m) festes ~70 px.
     const img = dot.querySelector('img');
+    // Rudel-Ziel: Pin-Bild je nach Typ (Anschuss / Hochsitz / Auto)
+    if (img && type === 'pack' && img.getAttribute('src') !== t.icon) img.setAttribute('src', t.icon);
     if (img) {
       const sz = isVeryClose
         ? 70

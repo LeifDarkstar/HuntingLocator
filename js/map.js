@@ -108,6 +108,10 @@ function initHomeMap() {
   // Gewähltes Ziel (z. B. Anschuss eines Mitjägers) immer mit ins Bild nehmen
   const navT = _homeTarget ? getNavTarget(_homeTarget) : null;
   if (navT) points.push([navT.lat, navT.lon]);
+  // Mitjäger (Wolfpack) ebenfalls ins Bild — man will sehen, wo alle stehen
+  if (typeof wpHunterList === 'function') {
+    wpHunterList().forEach(h => { if (!h.stale) points.push([h.lat, h.lon]); });
+  }
   if (points.length > 1) {
     _homeMap.fitBounds(L.latLngBounds(points), { padding: [60, 60] });
   }
@@ -119,6 +123,7 @@ function initHomeMap() {
     }
   }, 150);
   updateHomeMapMarkers();
+  updateHunterMarkers();
 }
 
 function updateHomeMapMarkers() {
@@ -131,7 +136,7 @@ function updateHomeMapMarkers() {
   ];
   allTypes.forEach(({ type, iconSrc, label }) => {
     const t = getNavTarget(type);
-    if (t && type === 'pack') label = 'Shot site · ' + _mapEsc(t.ownerName);
+    if (t && type === 'pack') { label = _mapEsc(t.label); iconSrc = t.icon; }
     // Nur das aktiv gewählte Ziel auf der Karte zeigen (siehe Ziel-Liste).
     if (_homeTarget && type !== _homeTarget) {
       if (_homeMapMarkers[type]) {
@@ -261,6 +266,41 @@ function createMapPinIcon(iconSrc, label) {
     className:  '',
     iconSize:   [60, 80],
     iconAnchor: [30, 60],   // Pin-Spitze auf die echte lat/lon-Position
+  });
+}
+
+// ── Mitjäger (Wolfpack) als farbige Punkte mit Namen ────
+// Grau/halbtransparent, wenn offline oder die Position älter als 3 min ist.
+let _hunterMarkers = {};   // uid → L.marker
+
+function updateHunterMarkers() {
+  if (!_homeMap) return;
+  const list = (typeof wpHunterList === 'function') ? wpHunterList() : [];
+  const seen = {};
+  list.forEach(h => {
+    seen[h.uid] = true;
+    const icon = L.divIcon({
+      html:
+        '<div style="display:flex;flex-direction:column;align-items:center;opacity:' + (h.stale ? 0.45 : 1) + ';">' +
+          '<div style="width:18px;height:18px;border-radius:50%;background:' + _mapEsc(h.color) + ';' +
+          'border:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,0.6);"></div>' +
+          '<div style="margin-top:3px;background:rgba(25,36,7,0.78);color:#fff;font-size:12px;' +
+          'padding:2px 7px;border-radius:5px;white-space:nowrap;font-family:Arial,Helvetica,sans-serif;' +
+          'font-style:italic;">' + _mapEsc(h.name) + '</div>' +
+        '</div>',
+      className:  '',
+      iconSize:   [80, 40],
+      iconAnchor: [40, 11],   // Punkt-Mitte auf die Position
+    });
+    if (_hunterMarkers[h.uid]) {
+      _hunterMarkers[h.uid].setLatLng([h.lat, h.lon]).setIcon(icon);
+    } else {
+      _hunterMarkers[h.uid] = L.marker([h.lat, h.lon], { icon: icon, interactive: false, zIndexOffset: 500 })
+        .addTo(_homeMap);
+    }
+  });
+  Object.keys(_hunterMarkers).forEach(uid => {
+    if (!seen[uid]) { _homeMap.removeLayer(_hunterMarkers[uid]); delete _hunterMarkers[uid]; }
   });
 }
 

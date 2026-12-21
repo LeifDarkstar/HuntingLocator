@@ -434,6 +434,16 @@ Kegel:        Öffnungswinkel = arctan(Streuung), min ~10°, max ~60°
 
 ## 13. Wolfpack — Feature-Design (Brainstorming Dez 2026)
 
+**Stand v23-57 (Dez 2026): Schritt 3 Live-Positionen + Hochsitz/Auto geteilt.**
+Ziele jetzt unter `packs/{code}/targets/{uid}/{type}` (anschuss|hochsitz|auto;
+Hochsitz/Auto immer, Anschuss nur ab Jagdbeginn). Rudel-Ziele haben `key`
+('uid:type'), `label`, `icon` → `wpSetNavTarget(key)`. Positionen unter
+`packs/{code}/pos/{uid}` {lat,lon,acc,t(ServerTimestamp)}: `wpOnGps()` aus
+sensors.js, max. alle 10 s bei ≥ 8 m Bewegung, sonst alle 60 s. Karte zeigt
+Mitjäger als Farbpunkt mit Namen (`updateHunterMarkers` in map.js; grau wenn
+offline oder > 3 min alt), Mitgliederliste zeigt Entfernung statt „online".
+Regeln in firebase-rules.json um `targets/$uid/$type` + `pos` erweitert.
+
 **Stand v23-56 (Dez 2026): Schritt 2 „geteilte Ziele" gebaut** — jeder Jäger
 teilt automatisch SEINEN aktuellen Anschuss nach `packs/{code}/targets/{uid}`
 (nur Anschüsse ab `meta.createdAt`, also dieser Jagd; neu markieren ersetzt,

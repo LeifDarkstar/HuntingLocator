@@ -196,7 +196,7 @@ function updateTargetListDistances() {
     if (t) el.textContent = targetDistText(t);
   });
   document.querySelectorAll('#targetListBody .tl-dist[data-dist-pack]').forEach(el => {
-    const t = (typeof wpTargetByUid === 'function') ? wpTargetByUid(el.getAttribute('data-dist-pack')) : null;
+    const t = (typeof wpTargetByKey === 'function') ? wpTargetByKey(el.getAttribute('data-dist-pack')) : null;
     if (t) el.textContent = targetDistText(t);
   });
 }
@@ -248,14 +248,14 @@ function renderTargetList() {
     const item = document.createElement('div');
     item.className = 'tl-row tl-pack';
     item.innerHTML =
-      '<img class="tl-pin" src="assets/icons/anschuss.png" alt="">' +
+      '<img class="tl-pin" src="' + pt.icon + '" alt="">' +
       '<div class="tl-name"></div>' +
-      '<div class="tl-dist" data-dist-pack="' + pt.uid + '">' + targetDistText(pt) + '</div>';
+      '<div class="tl-dist" data-dist-pack="' + pt.key + '">' + targetDistText(pt) + '</div>';
     const nm = item.querySelector('.tl-name');
-    nm.textContent = 'Shot site · ' + pt.name;
+    nm.textContent = pt.label;
     nm.style.setProperty('--wp-c', pt.color);
     item.onclick = () => {
-      wpSetNavTarget(pt.uid);
+      wpSetNavTarget(pt.key);
       navToTarget('pack');
     };
     body.appendChild(item);
@@ -281,7 +281,7 @@ function selectHomeTarget(type) {
   const labels = { hochsitz: 'high seat', auto: 'car', anschuss: 'shot site' };
   const pt = (type === 'pack') ? getNavTarget('pack') : null;
   document.getElementById('homeNavTitle').textContent =
-    pt ? 'shot site · ' + pt.ownerName : (labels[type] || type);
+    pt ? (labels[pt.type] || pt.type) + ' · ' + pt.ownerName : (labels[type] || type);
   // Info-Kärtchen (Entfernung/Kurs/Höhe) in der Bildmitte bewusst AUS —
   // die Entfernung steht bereits am Marker, mehr braucht die Navigation nicht.
   document.getElementById('homeNavStats').style.display = 'none';
