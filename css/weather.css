@@ -1,0 +1,159 @@
+/* ══════════════════════════════════════════
+   weather.css — Wetter-Knopf, Wetter-Screen (Figma 85:12),
+   Windpfeil in Kamera/Karte. Logik: js/weather.js
+   Geometrie aus dem Figma-Rahmen 390x844 (wie sos.css).
+   ══════════════════════════════════════════ */
+
+/* ── Wetter-Knopf (Figma 85:45: 284/16, 25.86 Quadrat) — global ── */
+#wx-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 72.82%;              /* 284 / 390 */
+  z-index: 95;
+  width: 25.863px;
+  height: 25.863px;
+  padding: 0;
+  border: 1.101px solid #000;
+  border-radius: 2.751px;
+  background: #000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#wx-btn:active { filter: brightness(0.85); }
+/* Bild 22x20 bei 286/19, PNG wie in Figma beschnitten */
+.wx-btn-ico {
+  position: absolute;
+  left: 0.9px;
+  top: 1.9px;
+  width: 22px;
+  height: 20px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wx-btn-ico img {
+  position: absolute;
+  left: -9.52%;
+  top: -15.79%;
+  width: 119.05%;
+  height: 131.58%;
+  max-width: none;
+}
+/* Wo er keinen Sinn macht: Splash, SOS, Kalibrierung */
+#s-splash.on ~ #wx-btn,
+#s-sos.on ~ #wx-btn,
+#s-cal-snap.on ~ #wx-btn,
+#s-cal-map.on ~ #wx-btn { display: none; }
+
+/* ── Wetter-Screen ── */
+#s-wx {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 84;               /* wie SOS ueber allen Screens, SOS liegt drueber */
+  overflow: hidden;
+  background: #0f1305;
+}
+#s-wx.on { display: block; }
+
+/* Blaues Panel (Figma 85:15: 14/128, 361x549) */
+.wx-panel {
+  position: absolute;
+  left: 3.59%;
+  top: 15.17%;
+  width: 92.56%;
+  height: 65.05%;
+  z-index: 1;
+  background: rgba(25, 105, 225, 0.549);
+}
+
+/* Kopf 85:16 (24/219, 342x47) + Körper 85:26 (24/266, 342x312) */
+.wx-box {
+  position: absolute;
+  left: 6.15%;
+  top: 25.95%;
+  width: 87.69%;
+  z-index: 3;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+}
+.wx-head {
+  height: 47px;
+  padding-left: 7px;
+  border-radius: 5.262px 5.262px 0 0;
+  background: rgba(7, 12, 36, 0.631);
+  display: flex;
+  align-items: center;
+  font-size: 18.316px;
+  color: #fff;
+}
+.wx-body {
+  position: relative;
+  height: 312px;
+  background: rgba(25, 36, 7, 0.4);
+}
+.wx-body > * { position: absolute; line-height: normal; white-space: nowrap; }
+
+.wx-ico { top: 5px; overflow: hidden; }
+.wx-ico img { position: absolute; left: 0; width: 100%; max-width: none; }
+.wx-ico-rise { left: 57px;  width: 36px; height: 29px; }
+.wx-ico-rise img { top: -15.62%; height: 125%; }
+.wx-ico-set  { left: 200px; width: 38px; height: 27px; }
+.wx-ico-set img  { top: -17.24%; height: 137.93%; }
+
+.wx-sunlbl { top: 20px; font-size: 10px; font-weight: 700; color: #fff; }
+.wx-big    { left: 57px; font-size: 34.118px; color: #47e8f4; }
+.wx-lbl    { left: 62px; font-size: 18.316px; color: #fff; }
+.wx-line   { left: 14px; width: 314px; height: 1px; background: rgba(25, 36, 7, 0.6); }
+.wx-farrow { left: 215.4px; width: 29.807px; height: 22.557px; overflow: visible; }
+.wx-kmh    { left: 259px; font-size: 10px; color: #47e8f4; }
+
+.wx-status {
+  margin-top: 12px;
+  padding-left: 7px;
+  font-size: 10px;
+  color: #fff;
+}
+#s-wx[data-st="empty"] .wx-body > :not(.wx-ico):not(.wx-sunlbl):not(.wx-line) { visibility: hidden; }
+
+/* ── Windpfeil in Kamera / Karte (unter der Überschrift, rechts) ── */
+.wx-wind {
+  display: none;             /* weather.js blendet ein, sobald Daten da sind */
+  position: absolute;
+  right: 6.15%;
+  top: 21.8%;
+  z-index: 22;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 5.262px;
+  background: rgba(25, 36, 7, 0.78);
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-style: italic;
+  pointer-events: none;
+}
+.wx-arrow { width: 30px; height: 24px; flex-shrink: 0; overflow: visible; }
+.wx-wtxt  { display: flex; flex-direction: column; gap: 1px; }
+.wx-spd   { font-size: 16px; font-weight: 700; color: #47e8f4; }
+.wx-from,
+.wx-therm { font-size: 10px; color: #fff; }
+
+/* Warnung: Wind weht vom Jäger zum Ziel */
+.wx-warn {
+  display: none;
+  position: absolute;
+  left: 6.15%;
+  width: 87.69%;
+  top: 29.5%;
+  z-index: 22;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 5.262px;
+  background: rgba(225, 25, 25, 0.8);
+  color: #fff;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 15px;
+  text-align: center;
+  pointer-events: none;
+}

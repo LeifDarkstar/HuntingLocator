@@ -632,6 +632,15 @@ Genauigkeit (±m), Uhrzeit, Name. Beispiel-SMS:
 
 ---
 
+## 15. Wetter + Wind (v23-58, Dez 2026)
+
+- **Daten:** Open-Meteo (`api.open-meteo.com/v1/forecast`), kostenlos, kein Schlüssel. In DE nimmt "best_match" ICON-D2 (~2 km). Modell-Wind, keine Messung vor Ort.
+- **Abruf** (`js/weather.js`): erster GPS-Fix, dann alle 15 min oder nach >3 km. Hook `wxOnGps()` in `refreshGPS()`, Start `startWeather()` in app.js. Letzter Stand in `localStorage hound.wx` → offline bleibt er stehen ("· offline" im Status).
+- **Wetter-Knopf `#wx-btn`** (Figma 85:45): EIN globaler Knopf wie `#sos-btn`, fixed bei 284/390 oben. Aus auf Splash, SOS, Kalibrierung (CSS-Geschwister-Selektoren → Knopf muss NACH den Screens im DOM stehen).
+- **Wetter-Screen `#s-wx`** (Figma 85:12): Overlay wie SOS (z 84). Sonnenauf-/untergang, morning = Stunde Sonnenaufgang, noon = 12 Uhr, evening = Sonnenuntergang. Nach Sonnenuntergang +1 h → morgen ("Forecast · tomorrow"). Pfeile Norden oben, zeigen wohin der Wind weht; Zusatz zur Figma: Himmelsrichtung hinter km/h ("15 km/h SW") + Statuszeile.
+- **Windpfeil `.wx-wind[data-wx=home|mark|track]`:** im Kamerabild relativ zum Kompass, auf den Karten Norden oben. Bei < 6 km/h Thermik-Hinweis (tagsüber hangaufwärts, sonst talwärts).
+- **Warnung `.wx-warn`:** Wind weht in ±60° vom Jäger Richtung Ziel, ≥ 3 km/h, Ziel > 25 m → "tailwind to target". Nicht beim Auto.
+
 ## 11. Zugehörige Dokumente
 
 - `hound_projektdoku.docx` — die alte, ausführliche Projektdoku (April 2026).

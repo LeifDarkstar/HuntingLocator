@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/track.css">
 <link rel="stylesheet" href="css/wolfpack.css">
 <link rel="stylesheet" href="css/sos.css">
+<link rel="stylesheet" href="css/weather.css">
 </head>
 <body>
 
@@ -52,7 +53,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-57</div>
+  <div class="splash-version" id="splashVersion">v23-58</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -220,6 +221,12 @@
   </div>
 
   <div class="scr-title">track</div>
+
+  <!-- Wind (js/weather.js), Karte = Norden oben -->
+  <div class="wx-wind" data-wx="track">
+    <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+    <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
+  </div>
 
   <div class="track-guide" id="trackGuide">
     <span class="track-guide-arrow" id="trackGuideArrow">▲</span>
@@ -488,6 +495,13 @@
 
   <div class="scr-title" id="homeNavTitle" style="z-index:20;">pick a target</div>
 
+  <!-- Wind (js/weather.js): dreht mit dem Handy, auf der Karte Norden oben -->
+  <div class="wx-wind" data-wx="home">
+    <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+    <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
+  </div>
+  <div class="wx-warn" data-wx="home">tailwind to target – game will scent you</div>
+
   <div class="nav-stats" id="homeNavStats" style="display:none;">
     <div class="nstat"><div class="nl">Distance</div><div class="nv" id="hDist">&mdash;</div></div>
     <div class="nstat"><div class="nl">Bearing</div><div class="nv" id="hBear">&mdash;</div></div>
@@ -743,6 +757,13 @@
 
   <div class="scr-title" style="z-index:20;">navigate</div>
 
+  <!-- Wind (js/weather.js) -->
+  <div class="wx-wind" data-wx="mark">
+    <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+    <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
+  </div>
+  <div class="wx-warn" data-wx="mark">tailwind to target – game will scent you</div>
+
   <div class="nav-stats">
     <div class="nstat"><div class="nl">Distance</div><div class="nv" id="nDist">&mdash;</div></div>
     <div class="nstat"><div class="nl">Bearing</div><div class="nv" id="nBear">&mdash;</div></div>
@@ -814,9 +835,68 @@
   </button>
 </div>
 
+<!-- ══ WETTER-SCREEN (Figma 85:12) ════════
+     Overlay wie SOS, Logik: js/weather.js. data-st: empty | ok -->
+<div id="s-wx" data-st="empty">
+  <img class="hm-bg" src="assets/menu-bg.jpg" alt="">
+  <button class="home-back" onclick="closeWeather()" aria-label="Zurueck">
+    <svg viewBox="0 0 21 17" width="18" height="15" fill="none">
+      <line x1="1.2" y1="8.4" x2="19.9" y2="8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="1"  stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="1" y1="8.4" x2="7.1" y2="15.8" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button class="dbg-btn" onclick="toggleDebugHud()" aria-label="Debug">
+    <svg viewBox="0 0 26 26" width="26" height="26" fill="none">
+      <path d="M13 5L21.66 19.25H4.34L13 5Z" fill="white"/>
+    </svg>
+  </button>
+  <div class="hm-gps">
+    <span class="gps-dot" id="gpsDWx"></span>
+    <span id="gpsTWx">GPS…</span>
+  </div>
+
+  <div class="wx-panel"></div>
+  <div class="scr-title">weather</div>
+
+  <div class="wx-box">
+    <div class="wx-head" id="wxHead">Forecast</div>
+    <div class="wx-body">
+      <div class="wx-ico wx-ico-rise"><img src="assets/icons/wx-sunrise.png" alt=""></div>
+      <div class="wx-sunlbl" style="left:97px">sunrise</div>
+      <div class="wx-big" id="wxSunrise" style="top:32px">–</div>
+      <div class="wx-ico wx-ico-set"><img src="assets/icons/wx-sunset.png" alt=""></div>
+      <div class="wx-sunlbl" style="left:242px">sunset</div>
+      <div class="wx-big" id="wxSunset" style="top:32px;left:203px">–</div>
+      <div class="wx-line" style="top:72px"></div>
+      <div class="wx-line" style="top:152px"></div>
+      <div class="wx-line" style="top:232px"></div>
+    <div class="wx-lbl" style="top:85px">morning</div>
+    <div class="wx-big" id="wxTMorning" style="top:107px">–</div>
+    <svg id="wxAMorning" style="top:111.0px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+    <div class="wx-kmh" id="wxWMorning" style="top:117.4px">–</div>
+    <div class="wx-lbl" style="top:165px">noon</div>
+    <div class="wx-big" id="wxTNoon" style="top:187px">–</div>
+    <svg id="wxANoon" style="top:195.0px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+    <div class="wx-kmh" id="wxWNoon" style="top:201.4px">–</div>
+    <div class="wx-lbl" style="top:240px">evening</div>
+    <div class="wx-big" id="wxTEvening" style="top:264px">–</div>
+    <svg id="wxAEvening" style="top:271.6px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+    <div class="wx-kmh" id="wxWEvening" style="top:278.0px">–</div>
+    </div>
+    <div class="wx-status" id="wxStatus">–</div>
+  </div>
+</div>
+
 <!-- SOS (Figma 76:11) — EIN Knopf fuer alle Screens nach dem Splash.
      Ausgeblendet solange #s-splash.on oder #s-sos.on. Oeffnet den SOS-Screen. -->
 <button id="sos-btn" onclick="sosPressed()" aria-label="SOS">SOS</button>
+
+<!-- Wetter (Figma 85:45) — EIN Knopf fuer alle Screens nach dem Splash,
+     an derselben Stelle oben rechts. Oeffnet/schliesst den Wetter-Screen. -->
+<button id="wx-btn" onclick="toggleWeather()" aria-label="Weather">
+  <span class="wx-btn-ico"><img src="assets/icons/wx-weather.png" alt=""></span>
+</button>
 
 <div id="toast"></div>
 
@@ -841,6 +921,7 @@
 <script src="js/track.js"></script>
 <script src="js/wolfpack.js"></script>
 <script src="js/sos.js"></script>
+<script src="js/weather.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/mark.js"></script>
 <script src="js/home.js"></script>

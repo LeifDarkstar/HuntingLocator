@@ -17,6 +17,7 @@ window.addEventListener('load', () => {
 
   // Wolfpack: war man in einem Rudel, still wieder verbinden (geteilte Ziele)
   if (typeof wpResume === 'function') wpResume();
+  if (typeof startWeather === 'function') startWeather();
 
   // Sensoren starten
   startGPS();

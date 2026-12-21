@@ -4,7 +4,7 @@
    Beim Update: Version unten hochzählen (vX.Y).
    ══════════════════════════════════════════ */
 
-const VERSION = 'hound-v23-57';   // ⬅ bei jedem Release inkrementieren
+const VERSION = 'hound-v23-58';   // ⬅ bei jedem Release inkrementieren
 
 const APP_SHELL = [
   './',
@@ -20,6 +20,7 @@ const APP_SHELL = [
   'css/track.css',
   'css/wolfpack.css',
   'css/sos.css',
+  'css/weather.css',
 
   // JS
   'js/state.js',
@@ -35,6 +36,7 @@ const APP_SHELL = [
   'js/track.js',
   'js/wolfpack.js',
   'js/sos.js',
+  'js/weather.js',
   'js/calibration.js',
   'js/splash.js',
   'js/app.js',
@@ -49,6 +51,9 @@ const APP_SHELL = [
   'assets/icons/track.png',
   'assets/icons/wolfpack.png',
   'assets/icons/splash-dog.png',
+  'assets/icons/wx-weather.png',
+  'assets/icons/wx-sunrise.png',
+  'assets/icons/wx-sunset.png',
 
   // Splash-Poster (Standbild bis das Video läuft) — klein, daher in der Shell.
   'assets/splash-poster.jpg',
