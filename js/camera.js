@@ -99,7 +99,92 @@ function fixCamLayout(id) {
   const p = v.parentElement;
   if (!p || !p.clientWidth || !p.clientHeight) return;   // Screen ausgeblendet → nichts anhaengen
   console.log('[cam] ' + id + ' neu anhaengen (Layout-Reset)');
+  _camFixCount++;
   attachCam(id);
+}
+
+/* ── Kleinbild-Bug, Runde 3 (v23-54) ──
+   v23-53 (immer neu anhaengen beim Oeffnen/Karte-zurueck) hat im Feldtest
+   NICHT gereicht. Darum jetzt:
+   1. Diagnose im Debug-Fenster (siehe camDebugLine) — zeigt, ob das
+      Video-ELEMENT klein ist oder nur das BILD darin.
+   2. Neu anhaengen auch dann, wenn sich die Fenstergroesse aendert (Safari-
+      Leiste ein/aus, Drehen) oder der Kamerastrom seine Aufloesung wechselt.
+   3. Doppeltipp aufs Kamerabild = Kamera von Hand neu aufbauen. Hilft das,
+      wissen wir sicher, dass Neu-Anhaengen das Problem loest. */
+let _camFixCount = 0;
+let _camLastFixAt = 0;
+
+function _visibleCamId() {
+  return CAM_VIDEO_IDS.find(id => {
+    const v = document.getElementById(id);
+    return v && v.srcObject && v.offsetWidth;
+  }) || null;
+}
+
+// gedrosselt: hoechstens alle 1,5 s, sonst Endlosschleife ueber das resize-Event
+function _camAutoFix(reason) {
+  const id = _visibleCamId();
+  if (!id) return;
+  const now = Date.now();
+  if (now - _camLastFixAt < 1500) return;
+  _camLastFixAt = now;
+  console.log('[cam] Auto-Neuaufbau (' + reason + ')');
+  fixCamLayout(id);
+}
+
+let _camResizeT = null;
+function _camOnViewportChange() {
+  clearTimeout(_camResizeT);
+  _camResizeT = setTimeout(() => _camAutoFix('Fenstergroesse'), 300);
+}
+window.addEventListener('resize', _camOnViewportChange);
+window.addEventListener('orientationchange', _camOnViewportChange);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', _camOnViewportChange);
+
+// Aufloesungswechsel des Stroms: nur reagieren, wenn sich eine schon bekannte
+// Groesse AENDERT (nicht beim ersten Bild nach dem Anhaengen)
+const _camLastDims = {};
+document.addEventListener('DOMContentLoaded', () => {
+  CAM_VIDEO_IDS.forEach(id => {
+    const v = document.getElementById(id);
+    if (!v) return;
+    v.addEventListener('resize', () => {
+      const dims = v.videoWidth + 'x' + v.videoHeight;
+      const prev = _camLastDims[id];
+      _camLastDims[id] = dims;
+      if (prev && prev !== dims && v.videoWidth) _camAutoFix('Strom ' + prev + '→' + dims);
+    });
+  });
+});
+
+// Doppeltipp aufs Kamerabild (nicht auf Pins/Knoepfe — die liegen darueber)
+let _camLastTap = 0;
+document.addEventListener('touchend', e => {
+  if (!e.target || e.target.tagName !== 'VIDEO') return;
+  const now = Date.now();
+  if (now - _camLastTap < 350) {
+    _camLastFixAt = 0;
+    _camAutoFix('Doppeltipp');
+    if (typeof toast === 'function') toast('Kamera neu aufgebaut');
+    _camLastTap = 0;
+  } else {
+    _camLastTap = now;
+  }
+}, { passive: true });
+
+// Eine Zeile fuers Debug-Fenster
+function camDebugLine() {
+  const id = _visibleCamId();
+  if (!id) return 'cam: aus';
+  const v = document.getElementById(id);
+  const r = v.getBoundingClientRect();
+  return 'cam ' + id.replace('vid-', '') +
+    ' box=' + v.offsetWidth + 'x' + v.offsetHeight +
+    ' rect=' + Math.round(r.width) + 'x' + Math.round(r.height) + '@' + Math.round(r.left) + ',' + Math.round(r.top) +
+    ' strom=' + v.videoWidth + 'x' + v.videoHeight +
+    ' fenster=' + innerWidth + 'x' + innerHeight +
+    ' neu=' + _camFixCount;
 }
 
 // ── PINCH ZOOM (nur auf Mark-Screen aktiv) ──

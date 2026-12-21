@@ -13,7 +13,7 @@
 let _tiltEMA = null;
 
 // App-Version fürs Debug-HUD. WICHTIG: zusammen mit sw.js VERSION hochzählen!
-const AR_HUD_VERSION = 'v23-53';
+const AR_HUD_VERSION = 'v23-54';
 
 // ── AR: Mark-Nav (Anschuss) ────────────────
 function renderAR() {
@@ -290,6 +290,7 @@ function updateDebugHud() {
     }
   });
 
+  if (typeof camDebugLine === 'function') lines.push(camDebugLine());
   if (_arLastError) lines.push('ERR: ' + _arLastError);
 
   hud.textContent = lines.join('\n');
