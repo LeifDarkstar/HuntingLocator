@@ -35,10 +35,27 @@ async function getCamStream() {
   }
 }
 
+// Alle Video-Elemente, die den (einen, geteilten) Kamerastrom zeigen koennen
+const CAM_VIDEO_IDS = ['vid-mark', 'vid-nav', 'vid-home-nav', 'vid-cal'];
+
+const _nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
 async function attachCam(id) {
   const s = await getCamStream();
   if (!s) return;
   const v = document.getElementById(id);
+  if (!v) return;
+
+  // iOS: Haengt derselbe Strom noch an einem ANDEREN Video, rendert Safari das
+  // neue Bild gern klein/mittig. Darum immer nur EIN Element mit Strom.
+  CAM_VIDEO_IDS.forEach(o => { if (o !== id) detachCam(o); });
+
+  // Strom erst anhaengen, wenn der Screen sichtbar und fertig gelayoutet ist
+  // (zwei Frames) — sonst uebernimmt iOS die Groesse aus dem ausgeblendeten
+  // Zustand. Vorher abhaengen, damit die Medienebene frisch aufgebaut wird.
+  v.srcObject = null;
+  await _nextFrame();
+  if (!v.offsetWidth) return;   // Screen inzwischen wieder verlassen → Kamera aus lassen
   v.srcObject = s;
   try { await v.play(); }
   catch (e) { setTimeout(() => v.play().catch(() => {}), 200); }
@@ -58,13 +75,15 @@ function detachCam(id) {
    Videos mit Live-Kamerastrom gelegentlich das Layout und rendert es in
    seiner natuerlichen Groesse.
 
-   Vorgehen in zwei Stufen:
+   Vorgehen:
    1. Alle Inline-Groessenangaben ENTFERNEN (nicht ueberschreiben — ein
       stehengebliebenes max-width haette sonst weiter gewonnen), dann einen
       Reflow erzwingen. Damit greift wieder `.cam-scr video` aus cam.css.
-   2. Einen Frame spaeter nachmessen. Fuellt das Bild den Rahmen immer noch
-      nicht, Groesse hart setzen UND den Kamerastrom neu anhaengen (das baut
-      die Medienebene komplett neu auf).
+   2. Ist der Screen sichtbar, den Kamerastrom IMMER neu anhaengen (baut die
+      Medienebene komplett neu auf). Frueher nur, wenn die Element-Groesse
+      falsch war — aber v23-52 hat gezeigt (Feldtest Dez 2026): das Element
+      hat die richtige Groesse, nur iOS MALT das Bild darin klein. Das laesst
+      sich nicht messen, also nicht mehr darauf warten.
 
    `transform` wird bewusst NICHT angefasst — darauf sitzt der Pinch-Zoom.
    ══════════════════════════════════════════ */
@@ -76,29 +95,11 @@ function fixCamLayout(id) {
    'object-fit', 'inset', 'left', 'top', 'right', 'bottom', 'margin']
     .forEach(p => v.style.removeProperty(p));
   void v.offsetHeight;                      // Reflow erzwingen
-  if (v.paused) v.play().catch(() => {});
 
-  setTimeout(() => {
-    const p = v.parentElement;
-    if (!p) return;
-    // offsetWidth/clientWidth statt getBoundingClientRect: die Rect-Werte sind
-    // TRANSFORMIERT — bei aktivem Pinch-Zoom saehe das Bild sonst immer
-    // "falsch" aus und wir wuerden den Strom grundlos neu anhaengen.
-    const pw = p.clientWidth,  ph = p.clientHeight;
-    const vw = v.offsetWidth,  vh = v.offsetHeight;
-    if (!pw || !ph) return;                   // Screen gerade ausgeblendet
-    if (Math.abs(vw - pw) <= 2 && Math.abs(vh - ph) <= 2) return;
-
-    console.log('[cam] ' + id + ' sitzt falsch (' + vw + 'x' + vh +
-      ' statt ' + pw + 'x' + ph + ') -> hart setzen + Strom neu');
-    v.style.position  = 'absolute';
-    v.style.left      = '0';
-    v.style.top       = '0';
-    v.style.width     = '100%';
-    v.style.height    = '100%';
-    v.style.objectFit = 'cover';
-    attachCam(id);
-  }, 250);
+  const p = v.parentElement;
+  if (!p || !p.clientWidth || !p.clientHeight) return;   // Screen ausgeblendet → nichts anhaengen
+  console.log('[cam] ' + id + ' neu anhaengen (Layout-Reset)');
+  attachCam(id);
 }
 
 // ── PINCH ZOOM (nur auf Mark-Screen aktiv) ──

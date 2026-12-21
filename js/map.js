@@ -29,6 +29,7 @@ function toggleHomeMap() {
   if (_homeMapActive) {
     mapDiv.style.display = 'block';
     camVid.style.opacity = '0';
+    detachCam('vid-home-nav');   // Strom ab — beim Zurueck frisch anhaengen (iOS-Kleinbild-Bug)
     arEls.forEach(id => {
       const el = document.getElementById(id);
       if (el) { el.style.display = 'none'; el.style.visibility = 'hidden'; }
