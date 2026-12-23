@@ -53,7 +53,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-58</div>
+  <div class="splash-version" id="splashVersion">v23-59</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -495,7 +495,7 @@
 
   <div class="scr-title" id="homeNavTitle" style="z-index:20;">pick a target</div>
 
-  <!-- Wind (js/weather.js): dreht mit dem Handy, auf der Karte Norden oben -->
+  <!-- Wind (js/weather.js): Pfeil nur auf der Karte (Norden oben), Warnung auch im Kamerabild -->
   <div class="wx-wind" data-wx="home">
     <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
     <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
@@ -757,12 +757,6 @@
 
   <div class="scr-title" style="z-index:20;">navigate</div>
 
-  <!-- Wind (js/weather.js) -->
-  <div class="wx-wind" data-wx="mark">
-    <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
-    <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
-  </div>
-  <div class="wx-warn" data-wx="mark">tailwind to target – game will scent you</div>
 
   <div class="nav-stats">
     <div class="nstat"><div class="nl">Distance</div><div class="nv" id="nDist">&mdash;</div></div>
@@ -863,26 +857,32 @@
     <div class="wx-head" id="wxHead">Forecast</div>
     <div class="wx-body">
       <div class="wx-ico wx-ico-rise"><img src="assets/icons/wx-sunrise.png" alt=""></div>
-      <div class="wx-sunlbl" style="left:97px">sunrise</div>
+      <div class="wx-sunlbl" style="left:47px">sunrise</div>
       <div class="wx-big" id="wxSunrise" style="top:32px">–</div>
       <div class="wx-ico wx-ico-set"><img src="assets/icons/wx-sunset.png" alt=""></div>
-      <div class="wx-sunlbl" style="left:242px">sunset</div>
-      <div class="wx-big" id="wxSunset" style="top:32px;left:203px">–</div>
+      <div class="wx-sunlbl" style="left:274px">sunset</div>
+      <div class="wx-big" id="wxSunset" style="top:32px;left:235px">–</div>
       <div class="wx-line" style="top:72px"></div>
       <div class="wx-line" style="top:152px"></div>
       <div class="wx-line" style="top:232px"></div>
-    <div class="wx-lbl" style="top:85px">morning</div>
-    <div class="wx-big" id="wxTMorning" style="top:107px">–</div>
-    <svg id="wxAMorning" style="top:111.0px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
-    <div class="wx-kmh" id="wxWMorning" style="top:117.4px">–</div>
-    <div class="wx-lbl" style="top:165px">noon</div>
-    <div class="wx-big" id="wxTNoon" style="top:187px">–</div>
-    <svg id="wxANoon" style="top:195.0px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
-    <div class="wx-kmh" id="wxWNoon" style="top:201.4px">–</div>
-    <div class="wx-lbl" style="top:240px">evening</div>
-    <div class="wx-big" id="wxTEvening" style="top:264px">–</div>
-    <svg id="wxAEvening" style="top:271.6px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
-    <div class="wx-kmh" id="wxWEvening" style="top:278.0px">–</div>
+      <div class="wx-lbl" style="top:85px">morning</div>
+      <div class="wx-big" id="wxTMorning" style="top:107px">–</div>
+      <div class="wx-cico" style="top:107px"><img id="wxIMorning" src="assets/icons/wx/cloudy.png" alt=""></div>
+      <div class="wx-cond" id="wxCMorning" style="top:121px">–</div>
+      <svg id="wxAMorning" style="top:114.0px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+      <div class="wx-kmh" id="wxWMorning" style="top:121.0px">–</div>
+      <div class="wx-lbl" style="top:165px">noon</div>
+      <div class="wx-big" id="wxTNoon" style="top:187px">–</div>
+      <div class="wx-cico" style="top:187px"><img id="wxINoon" src="assets/icons/wx/cloudy.png" alt=""></div>
+      <div class="wx-cond" id="wxCNoon" style="top:201px">–</div>
+      <svg id="wxANoon" style="top:195.0px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+      <div class="wx-kmh" id="wxWNoon" style="top:201.4px">–</div>
+      <div class="wx-lbl" style="top:240px">evening</div>
+      <div class="wx-big" id="wxTEvening" style="top:264px">–</div>
+      <div class="wx-cico" style="top:265px"><img id="wxIEvening" src="assets/icons/wx/cloudy.png" alt=""></div>
+      <div class="wx-cond" id="wxCEvening" style="top:279px">–</div>
+      <svg id="wxAEvening" style="top:271.6px" class="wx-farrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
+      <div class="wx-kmh" id="wxWEvening" style="top:278.0px">–</div>
     </div>
     <div class="wx-status" id="wxStatus">–</div>
   </div>

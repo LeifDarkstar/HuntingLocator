@@ -4,7 +4,7 @@
    Beim Update: Version unten hochzählen (vX.Y).
    ══════════════════════════════════════════ */
 
-const VERSION = 'hound-v23-58';   // ⬅ bei jedem Release inkrementieren
+const VERSION = 'hound-v23-59';   // ⬅ bei jedem Release inkrementieren
 
 const APP_SHELL = [
   './',
@@ -54,6 +54,16 @@ const APP_SHELL = [
   'assets/icons/wx-weather.png',
   'assets/icons/wx-sunrise.png',
   'assets/icons/wx-sunset.png',
+  'assets/icons/wx/sunny.png',
+  'assets/icons/wx/partly_cloudy.png',
+  'assets/icons/wx/cloudy.png',
+  'assets/icons/wx/rain.png',
+  'assets/icons/wx/thunderstorm.png',
+  'assets/icons/wx/snow.png',
+  'assets/icons/wx/fog.png',
+  'assets/icons/wx/sleet.png',
+  'assets/icons/wx/clear_night.png',
+  'assets/icons/wx/partly_cloudy_night.png',
 
   // Splash-Poster (Standbild bis das Video läuft) — klein, daher in der Shell.
   'assets/splash-poster.jpg',

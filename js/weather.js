@@ -13,9 +13,14 @@
    Anzeige:
      #wx-btn         globaler Knopf oben rechts → Wetter-Screen
      #s-wx           Wetter-Screen (Sonne auf/unter, morgens/mittags/abends)
-     .wx-wind        Windpfeil im Kamerabild (dreht mit dem Handy) und auf
-                     den Karten (Norden oben) + Thermik-Hinweis bei Flaute
+     .wx-wind        Windpfeil NUR auf den Karten (Norden oben) + Thermik-
+                     Hinweis bei Flaute. Im Kamerabild bewusst kein Pfeil
+                     (Leif: irritiert).
      .wx-warn        Warnung, wenn der Wind vom Jäger zum Ziel weht
+                     (home-nav, Kamera und Karte)
+
+   Pfeile zeigen überall dahin, WOHER der Wind kommt (Leif-Vorgabe:
+   Wind aus Westen → Pfeil zeigt nach Westen).
    ══════════════════════════════════════════ */
 
 const WX_REFRESH_MS = 15 * 60 * 1000;
@@ -27,7 +32,6 @@ const WX_WARN_MIN_M = 25;    // am Ziel selbst ist es egal
 let _wx        = loadValue('wx', null);   // letzter Abruf (siehe _wxFetch)
 let _wxLoading = false;
 let _wxTimer   = null;
-let _wxArrowRot = {};                    // geglätteter Pfeilwinkel je Widget
 
 // ── Abruf ──
 function wxOnGps() {
@@ -43,7 +47,7 @@ async function _wxFetch() {
   const url = 'https://api.open-meteo.com/v1/forecast' +
     '?latitude=' + S.lat.toFixed(3) + '&longitude=' + S.lon.toFixed(3) +
     '&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
-    '&hourly=temperature_2m,wind_speed_10m,wind_direction_10m' +
+    '&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,weather_code' +
     '&daily=sunrise,sunset' +
     '&timezone=auto&timeformat=unixtime&forecast_days=2&wind_speed_unit=kmh';
   try {
@@ -66,6 +70,7 @@ async function _wxFetch() {
         temp:  j.hourly.temperature_2m,
         speed: j.hourly.wind_speed_10m,
         from:  j.hourly.wind_direction_10m,
+        code:  j.hourly.weather_code,
       },
       daily: {
         sunrise: j.daily.sunrise.map(s => s * 1000),
@@ -87,7 +92,8 @@ function _wxNearest(ms) {
   let best = 0;
   h.time.forEach((t, i) => { if (Math.abs(t - ms) < Math.abs(h.time[best] - ms)) best = i; });
   if (Math.abs(h.time[best] - ms) > 2 * 3600 * 1000) return null;
-  return { temp: h.temp[best], speed: h.speed[best], from: h.from[best] };
+  return { temp: h.temp[best], speed: h.speed[best], from: h.from[best],
+           code: h.code ? h.code[best] : null };
 }
 
 // Wind jetzt: der "current"-Wert, solange er frisch ist, sonst die
@@ -116,9 +122,28 @@ function _wxTemp(v) {
 }
 
 // Pfeil-SVG zeigt nach links (Figma Group 4) = 270°. Er soll dahin zeigen,
-// wohin der Wind weht (from + 180) → CSS-Drehung = from + 180 − 270.
-function _wxArrowDeg(from, viewHeading) {
-  return from - 90 - (viewHeading || 0);
+// WOHER der Wind kommt (from) → CSS-Drehung = from − 270 (Norden oben).
+function _wxArrowDeg(from) {
+  return from + 90;
+}
+
+// WMO-Wettercode (Open-Meteo) → Icon aus der Figma-Reihe + Text
+function _wxCond(code, night) {
+  const c = Number(code);
+  if (c <= 1)  return night ? ['clear_night', 'clear'] : ['sunny', 'sunny'];
+  if (c === 2) return night ? ['partly_cloudy_night', 'partly cloudy'] : ['partly_cloudy', 'partly cloudy'];
+  if (c === 3) return ['cloudy', 'cloudy'];
+  if (c === 45 || c === 48) return ['fog', 'foggy'];
+  if (c >= 51 && c <= 55) return ['rain', 'drizzle'];
+  if (c === 56 || c === 57 || c === 66 || c === 67) return ['sleet', 'freezing rain'];
+  if (c === 61 || c === 63) return ['rain', 'rain'];
+  if (c === 65) return ['rain', 'heavy rain'];
+  if (c === 80 || c === 81) return ['rain', 'showers'];
+  if (c === 82) return ['rain', 'heavy showers'];
+  if (c === 75 || c === 86) return ['snow', 'heavy snow'];
+  if (c >= 71 && c <= 86) return ['snow', 'snow'];
+  if (c >= 95) return ['thunderstorm', 'thunderstorm'];
+  return ['cloudy', '–'];
 }
 
 // Thermik (vereinfacht): tagsüber steigt die Luft hangaufwärts,
@@ -178,8 +203,17 @@ function renderWeather() {
     const arrow = document.getElementById('wxA' + k);
     if (arrow) {
       arrow.style.visibility = v ? 'visible' : 'hidden';
-      if (v) arrow.style.transform = 'rotate(' + _wxArrowDeg(v.from, 0) + 'deg)';
+      if (v) arrow.style.transform = 'rotate(' + _wxArrowDeg(v.from) + 'deg)';
     }
+    const ok = v && v.code != null;
+    const night = slots[k] < d.sunrise[day] || slots[k] > d.sunset[day];
+    const cond = ok ? _wxCond(v.code, night) : null;
+    const ico = document.getElementById('wxI' + k);
+    if (ico) {
+      ico.style.visibility = cond ? 'visible' : 'hidden';
+      if (cond) ico.src = 'assets/icons/wx/' + cond[0] + '.png';
+    }
+    set('wxC' + k, cond ? cond[1] : '');
   });
 
   if (st) {
@@ -189,19 +223,17 @@ function renderWeather() {
 }
 
 // ── Windpfeil in Kamera + Karte ──
-// Welches Widget ist gerade sichtbar, und wohin zeigt "oben"?
+// Welcher Screen ist offen? arrow = Pfeil zeigen (nur Karten, Norden oben)
 function _wxView() {
   const on = id => { const el = document.getElementById(id); return el && el.classList.contains('on'); };
-  const head = (typeof S.heading === 'number' && !isNaN(S.heading)) ? S.heading : null;
   if (on('s-home-nav')) {
     const map = typeof _homeMapActive !== 'undefined' && _homeMapActive;
     const t = (typeof _homeTarget !== 'undefined' && _homeTarget) ? getNavTarget(_homeTarget) : null;
     // Auto-Ziel: Wind egal, keine Warnung
     const warnT = t && t.type !== 'auto' && _homeTarget !== 'auto' ? t : null;
-    return { key: 'home', heading: map ? 0 : head, target: warnT };
+    return { key: 'home', arrow: map, target: warnT };
   }
-  if (on('s-nav'))   return { key: 'mark',  heading: head, target: getActiveAnschuss() };
-  if (on('s-track')) return { key: 'track', heading: 0,    target: null };
+  if (on('s-track')) return { key: 'track', arrow: true, target: null };
   return null;
 }
 
@@ -213,21 +245,13 @@ function _wxTick() {
   if (!box) return;
 
   const w = wxWindNow();
-  if (!w || v.heading == null) {
+  if (!w) {
     box.style.display = 'none';
     if (warn) warn.style.display = 'none';
     return;
   }
-  box.style.display = 'flex';
-
-  // Pfeil weich nachführen (kürzester Weg, kein Rundum-Drehen bei 359→1)
-  const goal = _wxArrowDeg(w.from, v.heading);
-  let cur = _wxArrowRot[v.key];
-  if (cur == null) cur = goal;
-  let diff = ((goal - cur) % 360 + 540) % 360 - 180;
-  cur += diff * 0.25;
-  _wxArrowRot[v.key] = cur;
-  box.querySelector('.wx-arrow').style.transform = 'rotate(' + cur.toFixed(1) + 'deg)';
+  box.style.display = v.arrow ? 'flex' : 'none';
+  box.querySelector('.wx-arrow').style.transform = 'rotate(' + _wxArrowDeg(w.from) + 'deg)';
 
   const spd = Math.round(w.speed);
   box.querySelector('.wx-spd').textContent  = spd + ' km/h';
