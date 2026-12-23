@@ -123,8 +123,11 @@ function _wxTemp(v) {
 
 // Pfeil-SVG zeigt nach links (Figma Group 4) = 270°. Er soll dahin zeigen,
 // WOHER der Wind kommt (from) → CSS-Drehung = from − 270 (Norden oben).
+// Eingerastet auf die 8 Richtungen wie der Text daneben ("W" = genau links),
+// sonst steht der Pfeil bei z. B. 262° leicht schräg (Leif-Feldtest v23-59).
 function _wxArrowDeg(from) {
-  return from + 90;
+  const snapped = Math.round(((from % 360) + 360) % 360 / 45) % 8 * 45;
+  return snapped + 90;
 }
 
 // WMO-Wettercode (Open-Meteo) → Icon aus der Figma-Reihe + Text
