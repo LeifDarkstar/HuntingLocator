@@ -161,3 +161,27 @@
   text-align: center;
   pointer-events: none;
 }
+
+/* ── Windpfeil am eigenen Standort (home-nav Karte, map.js) ──
+   Leaflet-divIcon ohne Groesse: (0,0) = GPS-Punkt. Feste Pixelgroesse →
+   bleibt bei jeder Zoomstufe gleich gross. */
+.wx-map-wind { pointer-events: none; }
+.wx-map-wind svg {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  overflow: visible;
+}
+.wx-map-spd {
+  position: absolute;
+  white-space: nowrap;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1;
+  color: #47e8f4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);   /* wie .hm-gps.on-dark */
+}

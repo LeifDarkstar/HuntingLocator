@@ -53,7 +53,7 @@
   </div>
 
   <div class="splash-hint">tippen zum starten</div>
-  <div class="splash-version" id="splashVersion">v23-60</div>
+  <div class="splash-version" id="splashVersion">v23-62</div>
 </div>
 
 <!-- ══ MAIN MENU (4 Rubriken) ═════════════ -->
@@ -222,11 +222,6 @@
 
   <div class="scr-title">track</div>
 
-  <!-- Wind (js/weather.js), Karte = Norden oben -->
-  <div class="wx-wind" data-wx="track">
-    <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
-    <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
-  </div>
 
   <div class="track-guide" id="trackGuide">
     <span class="track-guide-arrow" id="trackGuideArrow">▲</span>
@@ -495,11 +490,7 @@
 
   <div class="scr-title" id="homeNavTitle" style="z-index:20;">pick a target</div>
 
-  <!-- Wind (js/weather.js): Pfeil nur auf der Karte (Norden oben), Warnung auch im Kamerabild -->
-  <div class="wx-wind" data-wx="home">
-    <svg class="wx-arrow" viewBox="0 0 30.3861 24.6223" fill="none"><line x1="1.78718" y1="11.9082" x2="29.1776" y2="11.9082" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.2224" x2="10.1572" y2="1.20845" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/><line x1="1.20845" y1="12.4" x2="10.1572" y2="23.4139" stroke="#FFF9F9" stroke-width="2.41682" stroke-linecap="round"/></svg>
-    <div class="wx-wtxt"><span class="wx-spd">–</span><span class="wx-from">–</span><span class="wx-therm"></span></div>
-  </div>
+  <!-- Wind-Warnung (js/weather.js); der Windpfeil sitzt auf der Karte am eigenen Standort (map.js) -->
   <div class="wx-warn" data-wx="home">tailwind to target – game will scent you</div>
 
   <div class="nav-stats" id="homeNavStats" style="display:none;">

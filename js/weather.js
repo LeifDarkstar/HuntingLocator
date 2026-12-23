@@ -242,27 +242,36 @@ function _wxView() {
 
 function _wxTick() {
   const v = _wxView();
+  const w = wxWindNow();
+
+  // Karten: Pfeil + km/h direkt am eigenen Standort (map.js)
+  if (typeof updateHomeWindMarker === 'function') {
+    updateHomeWindMarker(v && v.key === 'home' && v.arrow ? w : null);
+    if (typeof _trackMap !== 'undefined') {
+      updateWindMarker('track', _trackMap, v && v.key === 'track' ? w : null);
+    }
+  }
   if (!v) return;
+
   const box  = document.querySelector('.wx-wind[data-wx="' + v.key + '"]');
   const warn = document.querySelector('.wx-warn[data-wx="' + v.key + '"]');
-  if (!box) return;
-
-  const w = wxWindNow();
   if (!w) {
-    box.style.display = 'none';
+    if (box)  box.style.display  = 'none';
     if (warn) warn.style.display = 'none';
     return;
   }
-  box.style.display = v.arrow ? 'flex' : 'none';
-  box.querySelector('.wx-arrow').style.transform = 'rotate(' + _wxArrowDeg(w.from) + 'deg)';
 
-  const spd = Math.round(w.speed);
-  box.querySelector('.wx-spd').textContent  = spd + ' km/h';
-  box.querySelector('.wx-from').textContent = 'from ' + _wxDirName(w.from);
-  const th = box.querySelector('.wx-therm');
-  const therm = w.speed < WX_BAD_KMH * 2 ? _wxThermal() : null;
-  th.textContent   = therm || '';
-  th.style.display = therm ? 'block' : 'none';
+  // Windkasten (alt; aktuell auf keinem Screen mehr im HTML)
+  if (box) {
+    box.style.display = v.arrow ? 'flex' : 'none';
+    box.querySelector('.wx-arrow').style.transform = 'rotate(' + _wxArrowDeg(w.from) + 'deg)';
+    box.querySelector('.wx-spd').textContent  = Math.round(w.speed) + ' km/h';
+    box.querySelector('.wx-from').textContent = 'from ' + _wxDirName(w.from);
+    const th = box.querySelector('.wx-therm');
+    const therm = w.speed < WX_BAD_KMH * 2 ? _wxThermal() : null;
+    th.textContent   = therm || '';
+    th.style.display = therm ? 'block' : 'none';
+  }
 
   // Warnung: weht der Wind von mir zum Ziel, bekommt das Wild Wind von mir
   if (warn) {

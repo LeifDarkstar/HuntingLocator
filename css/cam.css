@@ -1041,3 +1041,7 @@
   opacity: 0.5;
   pointer-events: auto;   /* Tap erlaubt -> snapAim() erklärt per Toast warum */
 }
+
+/* Kartenansicht (home-nav): grosser Back-Knopf unten entfaellt, die Karte
+   nutzt die Flaeche. Zurueck geht ueber den Pfeil oben links. */
+#s-home-nav:has(#btnToggleMap.active) .scr-cta { display: none; }

@@ -7,6 +7,7 @@ let _homeMapActive = false;
 let _homeMapMarkers = {};
 let _homeMapAccuracyCircles = {};   // type → L.circle (Suchradius)
 let _homePlayerMarker = null;
+let _windMarkers = {};               // Windpfeil am eigenen Standort je Karte: { home|track: {map, marker, key} }
 let _homeShooterMarker = null;      // Schützenstandort beim Anschuss (Diagnose + Feature)
 let _homeShotLine = null;           // gestrichelte Linie Schütze → Anschuss
 
@@ -313,4 +314,73 @@ function _mapEsc(str) {
 function updateHomeMapPlayer() {
   if (!_homeMapActive || !_homeMap || !S.lat) return;
   if (_homePlayerMarker) _homePlayerMarker.setLatLng([S.lat, S.lon]);
+}
+
+// ── Windpfeil am eigenen Standort (home-nav- und Track-Karte) ──
+// Zeigt, WOHIN der Wind weht (Wind aus SW → Pfeil nach NO), daneben die
+// Geschwindigkeit. Wird von weather.js (_wxTick) alle 100 ms aufgerufen;
+// w = null → ausblenden. Die Karte ist immer Norden oben (Leaflet dreht
+// nicht) → Bildschirmwinkel = geografischer Winkel minus Kartendrehung.
+const WIND_MAP_ROTATION = 0;   // falls die Karte je gedreht wird: hier Grad eintragen
+const WIND_R0 = 14;            // Pfeil beginnt knapp außerhalb des blauen Punkts (Radius ~10)
+const WIND_R1 = 48;            // Pfeilspitze (konstante Länge 34 px)
+
+function updateHomeWindMarker(w) {
+  updateWindMarker('home', _homeMap, _homeMapActive ? w : null);
+}
+
+function updateWindMarker(slot, map, w) {
+  let st = _windMarkers[slot];
+  // Karte neu angelegt → alten Marker vergessen
+  if (st && st.map !== map) { st = null; delete _windMarkers[slot]; }
+  if (!map) return;
+  const ok = w && S.lat && typeof w.from === 'number' && !isNaN(w.from);
+  if (!ok) {
+    if (st) { map.removeLayer(st.marker); delete _windMarkers[slot]; }
+    return;
+  }
+
+  const to  = ((w.from + 180 - WIND_MAP_ROTATION) % 360 + 360) % 360;
+  const spd = Math.round(w.speed);
+  if (!st) {
+    st = _windMarkers[slot] = {
+      map: map,
+      key: '',
+      marker: L.marker([S.lat, S.lon], {
+        icon: L.divIcon({ html: '', className: 'wx-map-wind', iconSize: [0, 0], iconAnchor: [0, 0] }),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -1000,     // blauer Punkt bleibt obenauf
+      }).addTo(map),
+    };
+  } else {
+    st.marker.setLatLng([S.lat, S.lon]);
+  }
+
+  const key = Math.round(to) + '|' + spd;
+  if (key === st.key) return;
+  st.key = key;
+
+  // Pfeil zeigt im SVG nach oben und wird um die Mitte (60,60) gedreht.
+  // Darunter dieselbe Form dunkel und breiter = dezente Kontur.
+  const c = 60, y0 = c - WIND_R0, y1 = c - WIND_R1;
+  const shape =
+    'M' + c + ' ' + y0 + 'L' + c + ' ' + (y1 + 1) +
+    'M' + (c - 8) + ' ' + (y1 + 9) + 'L' + c + ' ' + y1 + 'L' + (c + 8) + ' ' + (y1 + 9);
+  const svg =
+    '<svg viewBox="0 0 120 120"><g transform="rotate(' + to.toFixed(1) + ' 60 60)" fill="none" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="' + shape + '" stroke="rgba(0,0,0,0.5)" stroke-width="5.5"/>' +
+    '<path d="' + shape + '" stroke="#47e8f4" stroke-width="3"/></g></svg>';
+
+  // Schrift knapp hinter der Spitze, immer waagrecht; je nach Richtung so
+  // verschoben, dass sie außen liegt und Pfeil/Punkt nicht überdeckt.
+  const rad = to * Math.PI / 180, sx = Math.sin(rad), sy = -Math.cos(rad);
+  const r = WIND_R1 + 7;
+  const lbl =
+    '<div class="wx-map-spd" style="left:' + (r * sx).toFixed(1) + 'px;top:' + (r * sy).toFixed(1) + 'px;' +
+    'transform:translate(' + (-50 + 50 * sx).toFixed(0) + '%,' + (-50 + 50 * sy).toFixed(0) + '%)">' +
+    spd + ' km/h</div>';
+
+  st.marker.getElement().innerHTML = svg + lbl;
 }
